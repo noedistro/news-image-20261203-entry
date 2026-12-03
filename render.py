@@ -69,21 +69,21 @@ F_PIN = font(SANS_B, 9)
 # UPDATE = 3 Dec development of an earlier event (origin date in facts).
 # chip: CONFIRMED / REPORTED / CLAIM / OFFICIAL. scene: drawing key.
 PANELS = [
-    dict(n=1, tag="EUROPE · UKRAINE", peg="UPDATE", chip="CONFIRMED",
-         head="Kyiv counts its dead",
-         facts="German embassy damaged; 10 Kyiv, 6 Kharkiv dead. Nationwide toll disputed: 24 vs 21.",
-         why="An embassy hit widens the war's targets.",
-         src="AFP · Reuters", scene="kyiv"),
+    dict(n=1, tag="EUROPE · UKRAINE", peg="TODAY", chip="CONFIRMED",
+         head="Kyiv struck again",
+         facts="Thu mall strike kills 4; Wed toll 24-25.",
+         why="Third day of strikes on the capital.",
+         src="Reuters · AP", scene="kyiv"),
     dict(n=2, tag="EAST ASIA · CHINA", peg="UPDATE", chip="CONFIRMED",
-         head="Kim heads home",
-         facts="First state visit since 1982; Xi pledges closer ties; home Thu.",
+         head="Kim ends visit",
+         facts="First state visit since 1982; Tianjin Thu; home expected.",
          why="Beijing-Pyongyang warms; Washington watches.",
          src="AP · KCNA", scene="kim"),
     dict(n=3, tag="SOUTH ASIA · INDIA", peg="TODAY", chip="CONFIRMED",
-         head="Delhi votes on map",
-         facts="Lok Sabha 363-166 (1 Dec); govt counts 175, needs 163. Vote today.",
-         why="The map decides power for a decade.",
-         src="IANS · PTI", scene="delhi"),
+         head="Delhi passes map",
+         facts="Rajya Sabha 177-65 Thu; Lok Sabha 363-166 (1 Dec).",
+         why="850 seats + women's quota move closer.",
+         src="ANI · PTI", scene="delhi"),
     dict(n=4, tag="MIDDLE EAST · LEBANON", peg="UPDATE", chip="OFFICIAL",
          head="UN: Lebanon war crimes",
          facts="3,798 killed Mar-Jun (1 Dec).",
@@ -126,7 +126,7 @@ PANELS = [
          src="FIDE · Chess.com", scene="chess"),
     dict(n=14, tag="MIDDLE EAST · HORMUZ", peg="UPDATE", chip="CLAIM",
          head="Iran: tankers mined",
-         facts="Claim 1 Dec; Brent $95.53.",
+         facts="Claim 1 Dec; Brent $94.71.",
          src="Reuters · Tasnim", scene="tanker"),
     dict(n=15, tag="OCEANIA · PNG", peg="UPDATE", chip="CONFIRMED",
          head="Toroama: peace first",
@@ -152,12 +152,12 @@ ALSO = [
     (27, "Thai acquittal upheld", "SE.ASIA", "TODAY", "CONFIRMED", "AP"),
     (28, "UAE quits Sudan group", "M.EAST", "TODAY", "CONFIRMED", "AP"),
     (29, "US clears Syria for aid (2 Dec)", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
-    (30, "Buffett tributes (died 1 Dec)", "N.AMERICA", "UPDATE", "CONFIRMED", "Berkshire"),
+    (30, "Nepal: 3,915 missing declared dead", "S.ASIA", "TODAY", "CONFIRMED", "Reuters"),
     (31, "Poland: NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
     (32, "Rubio: war-spread warning", "EUROPE", "TODAY", "CONFIRMED", "BBC"),
     (33, "Spain: right majority 184/350 (29 Nov)", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
     (34, "Delhi air 282, very poor", "S.ASIA", "TODAY", "REPORTED", "weather.com"),
-    (35, "Sensex -490 by noon; RBI Fri", "S.ASIA", "TODAY", "CONFIRMED", "Hindu BL"),
+    (35, "Sensex -263 at close; RBI Fri", "S.ASIA", "TODAY", "CONFIRMED", "Hindu BL"),
     (36, "Estonia border shut since 1 Dec", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
     (37, "Korea exports pass $1tn (Jan-Nov)", "E.ASIA", "UPDATE", "CONFIRMED", "MOTIE"),
     (38, "GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
@@ -168,9 +168,9 @@ REGION_ORDER = ["EUROPE", "N.AMERICA", "M.EAST", "AFRICA", "S.ASIA",
                 "E.ASIA", "SE.ASIA", "LAT.AMERICA", "OCEANIA", "GLOBAL"]
 
 STRIP = [
-    ("10 + 6", "Kyiv/Kharkiv dead"),
+    ("4 + 24", "Kyiv Thu mall + Wed"),
     ("224?", "disputed; IOM 100+"),
-    ("175/163", "Delhi: count vs need"),
+    ("177-65", "Delhi: Rajya Sabha"),
     ("20:14 UTC", "Clipper flyby"),
     ("4.5-2.5", "Sindarov leads"),
     ("2.05C", "Nov record (Copernicus)"),
@@ -727,7 +727,7 @@ def render():
     right = f"{total} STORIES · {n_regions} REGIONS · 15 DRAWN SCENES · THU 3 DEC 2026"
     d.text((W - 10 - tw(d, right, F_KICKER), 2), right, font=F_KICKER, fill=INK)
     d.text((8, 2), "Thursday 3 December 2026", font=F_DATE, fill=INK)
-    d.text((10, 84), "Kyiv counts its dead · Kim heads home · Delhi votes", font=F_SUB, fill=INK)
+    d.text((10, 84), "Kyiv struck again · Kim ends visit · Delhi passes map", font=F_SUB, fill=INK)
     d.line([8, 106, W - 8, 106], fill=RULE, width=2)
 
     # v6 stat band y 110-146: the day's six key numbers in one navy
@@ -744,7 +744,7 @@ def render():
     # Compact region + timeline strips: one line each.
     parts = " · ".join(f"{r} {counts[r]}" for r in REGION_ORDER if counts[r] > 0)
     d.text((10, 150), parts, font=F_TAG, fill=INK)
-    d.text((10, 163), "Kyiv toll · Delhi vote · Game 8 14:00 · Huang 15:00 · Hasan 19:00 · Clipper 20:14 UTC",
+    d.text((10, 163), "Kyiv mall Thu · Delhi passes · Game 8 14:00 · Huang 15:00 · Hasan 19:00 · Clipper 20:14 UTC",
            font=F_SRC, fill=RED)
     d.line([8, 176, W - 8, 176], fill=RULE, width=1)
 
