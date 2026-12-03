@@ -71,12 +71,12 @@ F_PIN = font(SANS_B, 9)
 PANELS = [
     dict(n=1, tag="EUROPE · UKRAINE", peg="TODAY", chip="CONFIRMED",
          head="Kyiv struck again",
-         facts="Thu mall strike kills 4; Wed toll 24-25.",
+         facts="Thu strikes kill 5; Wed toll 24.",
          why="Third day of strikes on the capital.",
          src="Reuters · Zmina · BBC", scene="kyiv"),
     dict(n=2, tag="EAST ASIA · CHINA", peg="UPDATE", chip="CONFIRMED",
          head="Kim ends visit",
-         facts="First state visit since 1982; Tianjin Thu; home expected.",
+         facts="Tianjin Thu; visit over, heads home.",
          why="Beijing-Pyongyang warms; Washington watches.",
          src="AP · KCNA", scene="kim"),
     dict(n=3, tag="SOUTH ASIA · INDIA", peg="TODAY", chip="CONFIRMED",
@@ -98,11 +98,11 @@ PANELS = [
          src="NPR · Reuters", scene="epstein"),
     dict(n=7, tag="N.AMERICA · USA", peg="TODAY", chip="CONFIRMED",
          head="Nvidia chief testifies",
-         facts="Export-controls hearing, 10:00 ET.",
+         facts="Admits chips smuggled to China.",
          src="Senate · NPR", scene="chip"),
     dict(n=8, tag="GLOBAL · SPACE", peg="TODAY", chip="CONFIRMED",
          head="Clipper slingshots Earth",
-         facts="Closest approach 20:14 UTC.",
+         facts="Buzzed Earth 20:14 UTC.",
          src="NASA/JPL", scene="clipper"),
     dict(n=9, tag="EAST ASIA · S.KOREA", peg="TODAY", chip="OFFICIAL",
          head="Kim Keon Hee term stands",
@@ -121,12 +121,12 @@ PANELS = [
          facts="10in rain; 1 presumed dead.",
          src="NWS · AP", scene="cali"),
     dict(n=13, tag="EUROPE · GENEVA", peg="TODAY", chip="CONFIRMED",
-         head="Gukesh chases: Game 8",
-         facts="Sindarov leads 4.5-2.5; 14:00 UTC.",
+         head="Game 8 drawn",
+         facts="Sindarov leads 5-3; 6 games left.",
          src="FIDE · Chess.com", scene="chess"),
     dict(n=14, tag="MIDDLE EAST · HORMUZ", peg="UPDATE", chip="CLAIM",
          head="Iran: tankers mined",
-         facts="Claim 1 Dec; Brent $94.71.",
+         facts="Claim 1 Dec; Brent $92.94 Thu.",
          src="Reuters · Tasnim", scene="tanker"),
     dict(n=15, tag="OCEANIA · PNG", peg="UPDATE", chip="CONFIRMED",
          head="Toroama: peace first",
@@ -134,8 +134,9 @@ PANELS = [
          src="RNZ · Reuters", scene="bougainville"),
 ]
 
-# ALSO stories 16-39 (v6: the 24 strongest of v5's 33, larger type —
-# the S2 duel judge called v5's lower section dense and cluttered):
+# ALSO stories 16-39 (v7 freshness pass: Hasan moved to Sat; Delhi
+# air, Korea exports and Queensland quake swapped out for Muhyiddin
+# acquitted, Wall St Thu close and the NSA encryption warning):
 # (number, headline, region tag, peg, chip, source)
 ALSO = [
     (16, "Eisenkot path narrows", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
@@ -144,7 +145,7 @@ ALSO = [
     (19, "Gambia campaign ends", "AFRICA", "TODAY", "CONFIRMED", "AP"),
     (20, "Newcastle 2-1 Man Utd (late Wed)", "EUROPE", "UPDATE", "CONFIRMED", "BBC"),
     (21, "US court split: rifles", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
-    (22, "Hasan execution set 1pm; appeal due", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
+    (22, "Hasan execution moved to Sat", "N.AMERICA", "UPDATE", "CONFIRMED", "AP"),
     (23, "Paraguay charges ex-first-lady", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
     (24, "Houthi debris hits Riyadh tower; 4 hurt", "M.EAST", "TODAY", "CONFIRMED", "Reuters"),
     (25, "Cape Town 122-bodies probe", "AFRICA", "UPDATE", "REPORTED", "BBC"),
@@ -156,29 +157,29 @@ ALSO = [
     (31, "Poland: NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
     (32, "Rubio: war-spread warning", "EUROPE", "TODAY", "CONFIRMED", "BBC"),
     (33, "Spain: right majority 184/350 (29 Nov)", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
-    (34, "Delhi air 282, very poor", "S.ASIA", "TODAY", "REPORTED", "weather.com"),
+    (34, "Muhyiddin acquitted of sedition", "SE.ASIA", "TODAY", "CONFIRMED", "Reuters"),
     (35, "Sensex -263 at close; RBI Fri", "S.ASIA", "TODAY", "CONFIRMED", "Hindu BL"),
     (36, "Estonia border shut since 1 Dec", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
-    (37, "Korea exports pass $1tn (Jan-Nov)", "E.ASIA", "UPDATE", "CONFIRMED", "MOTIE"),
+    (37, "Wall St mixed: S&P 7,406 Thu", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
     (38, "GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
-    (39, "Queensland quake 5.3 off Mackay", "OCEANIA", "TODAY", "OFFICIAL", "Geoscience AU"),
+    (39, "NSA: AI threatens encryption", "GLOBAL", "UPDATE", "CONFIRMED", "NSA/CISA"),
 ]
 
 REGION_ORDER = ["EUROPE", "N.AMERICA", "M.EAST", "AFRICA", "S.ASIA",
                 "E.ASIA", "SE.ASIA", "LAT.AMERICA", "OCEANIA", "GLOBAL"]
 
 STRIP = [
-    ("4 + 24", "Kyiv Thu mall + Wed"),
+    ("5 + 24", "Kyiv Thu + Wed"),
     ("224?", "disputed; IOM 100+"),
     ("177-65", "Delhi: Rajya Sabha"),
     ("20:14 UTC", "Clipper flyby"),
-    ("4.5-2.5", "Sindarov leads"),
+    ("5-3", "Sindarov leads"),
     ("2.05C", "Nov record (Copernicus)"),
 ]
 
 DATE_CHECK = (
     "Buffett died 1 Dec. Kyiv struck 2 Dec. UN report 1 Dec. Boat 1 Dec. "
-    "Niger raids 30 Nov-1 Dec. Out: MSF 27 Nov. Ahead: RBI 4 Dec, Gambia vote 5 Dec."
+    "Niger raids 30 Nov-1 Dec. Out: MSF 27 Nov. Ahead: RBI 4 Dec, Gambia vote 5 Dec, Hasan Sat."
 )
 
 
@@ -744,7 +745,7 @@ def render():
     # Compact region + timeline strips: one line each.
     parts = " · ".join(f"{r} {counts[r]}" for r in REGION_ORDER if counts[r] > 0)
     d.text((10, 150), parts, font=F_TAG, fill=INK)
-    d.text((10, 163), "Kyiv mall Thu · Delhi passes · Game 8 14:00 · Huang 15:00 · Hasan 19:00 · Clipper 20:14 UTC",
+    d.text((10, 163), "Kyiv strikes Thu · Delhi passes · Game 8 drawn · Huang grilled · Clipper 20:14 UTC",
            font=F_SRC, fill=RED)
     d.line([8, 176, W - 8, 176], fill=RULE, width=1)
 
