@@ -47,144 +47,142 @@ def font(path, size):
 
 
 F_DATE = font(SERIF_B, 62)
-F_LEAD_H = font(SERIF_B, 25)
-F_GRID_H = font(SERIF_B, 16)
+F_LEAD_H = font(SERIF_B, 30)
+F_GRID_H = font(SERIF_B, 15)
 F_FACT = font(SANS_SB, 12)
 F_FACT_L = font(SANS_SB, 13)
 F_TAG = font(SANS_B, 11)
 F_TAG_S = font(SANS_B, 10)
 F_SRC = font(SANS_B, 10)
-F_ALSO = font(SANS_SB, 10)
-F_SMALL = font(SANS_SB, 11)
-F_STRIP_BIG = font(SANS_B, 18)
-F_STRIP_SUB = font(SANS_SB, 9)
-F_TAG_XS = font(SANS_B, 9)
-F_DATECHECK = font(SANS_SB, 10)
+F_ALSO = font(SANS_SB, 11)
+F_ALSO_TAG = font(SANS_B, 10)
+F_STRIP_BIG = font(SANS_B, 19)
+F_STRIP_SUB = font(SANS_SB, 10)
+F_DATECHECK = font(SANS_SB, 11)
 F_KICKER = font(SANS_B, 13)
 F_SUB = font(SERIF, 16)
 F_ZONE = font(SANS_B, 13)
+F_PIN = font(SANS_B, 9)
 
 # Panel stories 1-15. peg: TODAY = happened/first reported 3 Dec 2026;
 # UPDATE = 3 Dec development of an earlier event (origin date in facts).
 # chip: CONFIRMED / REPORTED / CLAIM / OFFICIAL. scene: drawing key.
 PANELS = [
-    dict(n=1, tag="EUROPE · UKRAINE · WAR", peg="UPDATE", chip="CONFIRMED",
+    dict(n=1, tag="EUROPE · UKRAINE", peg="UPDATE", chip="CONFIRMED",
          head="Kyiv counts its dead",
-         facts="8 killed in Kyiv, 6 in Kharkiv, 17 in Ukraine, officials say (struck 2 Dec).",
+         facts="10 Kyiv dead, 6 Kharkiv (officials, 2 Dec).",
          src="BBC · AP", scene="kyiv"),
-    dict(n=2, tag="EAST ASIA · CHINA · DIPLOMACY", peg="UPDATE", chip="CONFIRMED",
-         head="Kim ends Beijing visit, heads home",
-         facts="First state visit since 1982 ends; Seoul expects him home today (arrived 1 Dec).",
+    dict(n=2, tag="EAST ASIA · CHINA", peg="UPDATE", chip="CONFIRMED",
+         head="Kim heads home",
+         facts="First since 1982; arrived 1 Dec.",
          src="Reuters · KCNA", scene="kim"),
-    dict(n=3, tag="SOUTH ASIA · INDIA · POLITICS", peg="TODAY", chip="CONFIRMED",
-         head="Delhi upper house votes on new map",
-         facts="Lok Sabha 363-166 on 1 Dec; Rajya Sabha votes today (needs 163). 33% women.",
+    dict(n=3, tag="SOUTH ASIA · INDIA", peg="TODAY", chip="CONFIRMED",
+         head="Delhi votes: new map",
+         facts="Needs 163; Lok Sabha 363-166.",
          src="PTI · Jagran", scene="delhi"),
-    dict(n=4, tag="MIDDLE EAST · LEBANON · LAW", peg="UPDATE", chip="OFFICIAL",
-         head="UN report: war crimes in Lebanon",
-         facts="Both sides: reasonable grounds (1 Dec); 3,798 killed Mar-Jun.",
+    dict(n=4, tag="MIDDLE EAST · LEBANON", peg="UPDATE", chip="OFFICIAL",
+         head="UN: Lebanon war crimes",
+         facts="3,798 killed Mar-Jun (1 Dec).",
          src="OHCHR · HRW", scene="un"),
-    dict(n=5, tag="AFRICA · MAURITANIA · MIGRATION", peg="UPDATE", chip="REPORTED",
-         head="Mauritania boat toll disputed",
-         facts="Capsized 1 Dec: official says 224 dead; IOM verifies 100+ feared.",
+    dict(n=5, tag="AFRICA · MAURITANIA", peg="UPDATE", chip="REPORTED",
+         head="Boat toll: 224?",
+         facts="Capsized 1 Dec; IOM: 100+ feared.",
          src="BBC · IOM", scene="boat"),
-    dict(n=6, tag="NORTH AMERICA · USA · POLITICS", peg="UPDATE", chip="CONFIRMED",
+    dict(n=6, tag="N.AMERICA · USA", peg="UPDATE", chip="CONFIRMED",
          head="Epstein bill awaits Trump",
-         facts="Senate unanimous 2 Dec, House 419-4; signing uncertain, DOJ opposes.",
+         facts="Unanimous 2 Dec; DOJ opposes.",
          src="NPR · Reuters", scene="epstein"),
-    dict(n=7, tag="NORTH AMERICA · USA · ECONOMY", peg="TODAY", chip="CONFIRMED",
-         head="Nvidia chief faces Senate",
-         facts="Huang sole witness, export-controls hearing 10:00 ET today.",
+    dict(n=7, tag="N.AMERICA · USA", peg="TODAY", chip="CONFIRMED",
+         head="Nvidia chief testifies",
+         facts="Export-controls hearing, 10:00 ET.",
          src="Senate · NPR", scene="chip"),
-    dict(n=8, tag="GLOBAL · SPACE · SCIENCE", peg="TODAY", chip="CONFIRMED",
+    dict(n=8, tag="GLOBAL · SPACE", peg="TODAY", chip="CONFIRMED",
          head="Clipper slingshots past Earth",
-         facts="Closest approach 20:14 UTC today, ~3,200 km west of Africa.",
+         facts="Closest approach 20:14 UTC.",
          src="NASA/JPL", scene="clipper"),
-    dict(n=9, tag="EUROPE · ESTONIA · SECURITY", peg="UPDATE", chip="CONFIRMED",
-         head="Estonia border stays shut",
-         facts="Shut since 1 Dec (confirmed); Estonia claims GRU sabotage, Moscow denies.",
+    dict(n=9, tag="EUROPE · ESTONIA", peg="UPDATE", chip="CONFIRMED",
+         head="Estonia border shut",
+         facts="Shut since 1 Dec; sabotage denied.",
          src="AP · ERR", scene="border"),
-    dict(n=10, tag="EUROPE · SPAIN · POLITICS", peg="UPDATE", chip="CONFIRMED",
-         head="Spain's right holds majority",
-         facts="PP 132 + Vox 52 = 184/350 (29 Nov vote); Vox role still argued.",
+    dict(n=10, tag="EUROPE · SPAIN", peg="UPDATE", chip="CONFIRMED",
+         head="Spain: right majority",
+         facts="PP+Vox 184/350 (29 Nov); role argued.",
          src="AP · AFP", scene="spain"),
-    dict(n=11, tag="MIDDLE EAST · GAZA · CLIMATE", peg="UPDATE", chip="REPORTED",
-         head="Storm floods Gaza tents",
-         facts="20,000 tents flooded; rains began 2 Dec, flooding overnight.",
+    dict(n=11, tag="MIDDLE EAST · GAZA", peg="UPDATE", chip="REPORTED",
+         head="Gaza tents flooded",
+         facts="20,000 tents flooded (2 Dec).",
          src="Al Jazeera · MSF", scene="gaza"),
-    dict(n=12, tag="NORTH AMERICA · USA · CLIMATE", peg="UPDATE", chip="CONFIRMED",
-         head="California counts storm damage",
-         facts="Emergency declared: 10+ in rain 1-2 Dec; man, 72, presumed dead.",
+    dict(n=12, tag="N.AMERICA · USA", peg="UPDATE", chip="CONFIRMED",
+         head="California counts damage",
+         facts="10in rain 1-2 Dec; 72yo presumed dead.",
          src="NWS · AP", scene="cali"),
-    dict(n=13, tag="EUROPE · GENEVA · SPORT", peg="TODAY", chip="CONFIRMED",
-         head="Gukesh chases: Game 8 today",
-         facts="Sindarov leads 4.5-2.5 (Game 7 draw); Gukesh White, 14:00 UTC.",
+    dict(n=13, tag="EUROPE · GENEVA", peg="TODAY", chip="CONFIRMED",
+         head="Gukesh chases: Game 8",
+         facts="Sindarov leads 4.5-2.5; 14:00 UTC.",
          src="FIDE · Chess.com", scene="chess"),
-    dict(n=14, tag="MIDDLE EAST · HORMUZ · ECONOMY", peg="UPDATE", chip="CLAIM",
-         head="Iran says tankers hit mines",
-         facts="IRGC claims 3+2 mine strikes 1 Dec, unconfirmed; Brent $96.06.",
+    dict(n=14, tag="MIDDLE EAST · HORMUZ", peg="UPDATE", chip="CLAIM",
+         head="Iran: tankers mined",
+         facts="1 Dec claim; Brent $96.06 (2 Dec).",
          src="Reuters · Tasnim", scene="tanker"),
-    dict(n=15, tag="OCEANIA · PNG · POLITICS", peg="UPDATE", chip="CONFIRMED",
-         head="Bougainville vows peaceful push",
-         facts="Toroama: peace first after PNG 81-25 vote 2 Dec (2019: 97.7%).",
+    dict(n=15, tag="OCEANIA · PNG", peg="UPDATE", chip="CONFIRMED",
+         head="Bougainville: peaceful push",
+         facts="PNG 81-25 (2 Dec); peace first.",
          src="RNZ · Reuters", scene="bougainville"),
 ]
 
 # ALSO stories 16-48: (number, headline, region tag, peg, chip, source)
 ALSO = [
-    (16, "Eisenkot path narrows in Israel", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
+    (16, "Eisenkot path narrows", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
     (17, "Pope condemns church fires", "M.EAST", "UPDATE", "CONFIRMED", "AP"),
-    (18, "UN: Sudan, Somalia famine risk", "AFRICA", "TODAY", "CONFIRMED", "UN News"),
-    (19, "Gambia campaign ends; vote Sat", "AFRICA", "TODAY", "CONFIRMED", "AP"),
-    (20, "Disabilities Day: CRPD turns 20", "GLOBAL", "TODAY", "CONFIRMED", "UN"),
+    (18, "UN: famine risk, Sudan/Somalia", "AFRICA", "TODAY", "CONFIRMED", "UN News"),
+    (19, "Gambia campaign ends", "AFRICA", "TODAY", "CONFIRMED", "AP"),
+    (20, "CRPD at 20", "GLOBAL", "TODAY", "CONFIRMED", "UN"),
     (21, "Newcastle 2-1 Man Utd (late Wed)", "EUROPE", "UPDATE", "CONFIRMED", "BBC"),
-    (22, "US court split on rifle bans", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
-    (23, "Trump secures 300th judge", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
-    (24, "Mexico HQ lawmaker camp", "LAT.AMERICA", "UPDATE", "CONFIRMED", "Reuters"),
-    (25, "Paraguay charges ex-first lady", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
-    (26, "EU boards tanker Soufia 1", "GLOBAL", "UPDATE", "CONFIRMED", "EUNAVFOR"),
-    (27, "Hakimi African Player of Year", "AFRICA", "TODAY", "CONFIRMED", "Reuters"),
-    (28, "Cape Town: 122 bodies probe", "AFRICA", "UPDATE", "REPORTED", "BBC"),
-    (29, "DRC cobalt miners fear ban", "AFRICA", "TODAY", "REPORTED", "Reuters"),
-    (30, "Senegal asks TikTok to cut posts", "AFRICA", "TODAY", "CONFIRMED", "Reuters"),
-    (31, "New Jersey shooting: 3 killed", "N.AMERICA", "TODAY", "CONFIRMED", "BBC"),
-    (32, "El Nino fuels Amazon fires", "LAT.AMERICA", "TODAY", "REPORTED", "AP"),
-    (33, "UAE quits Sudan peace group", "M.EAST", "TODAY", "CONFIRMED", "AP"),
-    (34, "Kuwait inquiry: defences failed", "M.EAST", "TODAY", "REPORTED", "AP"),
-    (35, "Ford recalls 704,000+ vehicles", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
+    (22, "US court split: rifles", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
+    (23, "Trump 300th judge", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
+    (24, "Mexico lawmakers camp", "LAT.AMERICA", "UPDATE", "CONFIRMED", "Reuters"),
+    (25, "Paraguay charges ex-first-lady", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
+    (26, "EU boards Soufia", "GLOBAL", "UPDATE", "CONFIRMED", "EUNAVFOR"),
+    (27, "Hakimi African award", "AFRICA", "TODAY", "CONFIRMED", "Reuters"),
+    (28, "Cape Town 122-bodies probe", "AFRICA", "UPDATE", "REPORTED", "BBC"),
+    (29, "DRC cobalt ban feared", "AFRICA", "TODAY", "REPORTED", "Reuters"),
+    (30, "Senegal: TikTok cuts", "AFRICA", "TODAY", "CONFIRMED", "Reuters"),
+    (31, "NJ shooting: 3 dead", "N.AMERICA", "TODAY", "CONFIRMED", "BBC"),
+    (32, "El Nino: Amazon fires", "LAT.AMERICA", "TODAY", "REPORTED", "AP"),
+    (33, "UAE quits Sudan group", "M.EAST", "TODAY", "CONFIRMED", "AP"),
+    (34, "Kuwait: defences failed", "M.EAST", "TODAY", "REPORTED", "AP"),
+    (35, "Ford recall: 704,000+", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
     (36, "Buffett tributes (died 1 Dec)", "N.AMERICA", "UPDATE", "CONFIRMED", "Berkshire"),
-    (37, "Poland urges NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
-    (38, "France poverty hits record", "EUROPE", "TODAY", "REPORTED", "AP"),
-    (39, "Rubio warns war may spread", "EUROPE", "TODAY", "CONFIRMED", "BBC"),
-    (40, "Oxford picks 'slopaganda' (1 Dec)", "EUROPE", "UPDATE", "CONFIRMED", "OUP"),
-    (41, "Delhi air 287 Thu morning", "S.ASIA", "TODAY", "REPORTED", "Weather.com"),
-    (42, "Sensex down 852; RBI decides Fri", "S.ASIA", "UPDATE", "CONFIRMED", "PTI"),
-    (43, "Taiwan PMI 55.7 as Asia expands", "E.ASIA", "UPDATE", "CONFIRMED", "S&P"),
-    (44, "Korea Nov exports pass $1tn", "E.ASIA", "UPDATE", "CONFIRMED", "MOTIE"),
-    (45, "Thai court upholds acquittal", "SE.ASIA", "TODAY", "CONFIRMED", "AP"),
-    (46, "Cambodia probes 'forced' plea", "SE.ASIA", "TODAY", "CLAIM", "AP"),
-    (47, "Australia GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
-    (48, "NZ U15s face Australia today", "OCEANIA", "TODAY", "CONFIRMED", "FIBA"),
+    (37, "Poland: NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
+    (38, "France poverty record", "EUROPE", "TODAY", "REPORTED", "AP"),
+    (39, "Rubio: war-spread warning", "EUROPE", "TODAY", "CONFIRMED", "BBC"),
+    (40, "Oxford: 'slopaganda' (1 Dec)", "EUROPE", "UPDATE", "CONFIRMED", "OUP"),
+    (41, "Delhi air 337", "S.ASIA", "TODAY", "CONFIRMED", "CPCB"),
+    (42, "Sensex -852 Wed; RBI Fri", "S.ASIA", "UPDATE", "CONFIRMED", "PTI"),
+    (43, "Taiwan PMI 55.7", "E.ASIA", "UPDATE", "CONFIRMED", "S&P"),
+    (44, "Korea exports $1tn+", "E.ASIA", "UPDATE", "CONFIRMED", "MOTIE"),
+    (45, "Thai acquittal upheld", "SE.ASIA", "TODAY", "CONFIRMED", "AP"),
+    (46, "Cambodia probes plea", "SE.ASIA", "TODAY", "CLAIM", "AP"),
+    (47, "GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
+    (48, "NZ U15s vs Australia", "OCEANIA", "TODAY", "CONFIRMED", "FIBA"),
 ]
 
 REGION_ORDER = ["EUROPE", "N.AMERICA", "M.EAST", "AFRICA", "S.ASIA",
                 "E.ASIA", "SE.ASIA", "LAT.AMERICA", "OCEANIA", "GLOBAL"]
 
 STRIP = [
-    ("8 + 6", "Kyiv/Kharkiv dead (officials)"),
-    ("224?", "reported, disputed; IOM 100+"),
+    ("10 + 6", "Kyiv/Kharkiv dead"),
+    ("224?", "disputed; IOM 100+"),
     ("363-166", "Lok Sabha 1 Dec"),
     ("20:14 UTC", "Clipper flyby"),
-    ("4.5-2.5", "Sindarov leads Gukesh"),
-    ("81-25", "PNG vote 2 Dec"),
+    ("4.5-2.5", "Sindarov leads"),
+    ("81-25", "PNG (2 Dec)"),
 ]
 
 DATE_CHECK = (
-    "Buffett died 1 Dec - today: tributes. Kyiv struck 2 Dec - today: toll counted. "
-    "UN Lebanon report 1 Dec. Kim reached Beijing 1 Dec - today heads home. "
-    "Mauritania boat 1 Dec - toll disputed. Also dated: MSF 27 Nov, Myanmar bus 29 Nov, "
-    "India-NZ Test 1 Dec, Alaska/Mexico quakes 30 Nov, Gaia DR4 2 Dec, China test 1 Dec. "
-    "Ahead: RBI 4 Dec, Gambia 5 Dec, Fed 9 Dec."
+    "Buffett died 1 Dec. Kyiv struck 2 Dec. UN report 1 Dec. Kim in Beijing 1 Dec. "
+    "Boat 1 Dec. Out: MSF 27 Nov, Myanmar bus 29 Nov, India-NZ Test 1 Dec, "
+    "quakes 30 Nov, Gaia 2 Dec. Ahead: RBI 4 Dec, Gambia 5 Dec."
 )
 
 
@@ -231,48 +229,81 @@ def scene_box(draw, x, y, w, h, bg):
 def draw_scene(draw, key, x, y, w, h):
     """One flat, chunky scene per panel. All shapes drawn here by hand."""
     if key == "kyiv":
-        scene_box(draw, x, y, w, h, DARK)
-        for i, bh in enumerate([0.62, 0.45, 0.7, 0.5, 0.66, 0.42]):
-            bx = x + 8 + i * (w - 16) / 6
-            bw = (w - 16) / 6 - 4
-            by = y + h - bh * h
-            draw.rectangle([bx, by, bx + bw, y + h], fill=(52, 60, 88))
-            for r in range(2):
-                wy = by + 3 + r * max(5, int(bh * h / 2.6))
+        scene_box(draw, x, y, w, h, (22, 28, 52))
+        for sx, sy in [(0.08, 0.12), (0.2, 0.2), (0.86, 0.1), (0.94, 0.22)]:
+            draw.ellipse([x + w * sx, y + h * sy, x + w * sx + 3, y + h * sy + 3], fill=WHITE)
+        draw.ellipse([x + w * 0.78, y + h * 0.08, x + w * 0.78 + 34, y + h * 0.3], fill=(96, 102, 118))
+        draw.ellipse([x + w * 0.84, y + h * 0.04, x + w * 0.84 + 26, y + h * 0.22], fill=(120, 126, 140))
+        ground = y + h * 0.86
+        for i, bh in enumerate([0.55, 0.4, 0.66, 0.48, 0.6, 0.38, 0.52]):
+            bx = x + 8 + i * (w - 16) / 7
+            bw = (w - 16) / 7 - 5
+            by = ground - bh * h
+            draw.rectangle([bx, by, bx + bw, ground], fill=(54, 64, 94))
+            for r in range(3):
+                wy = by + 4 + r * (bh * h / 3.4)
                 for c in range(2):
-                    draw.rectangle([bx + 3 + c * (bw / 2), wy,
-                                    bx + 3 + c * (bw / 2) + 4, wy + 4], fill=(240, 200, 90))
-        draw.line([x + w * 0.15, y + 6, x + w * 0.52, y + h * 0.42], fill=(255, 120, 60), width=3)
-        cx, cy = x + w * 0.55, y + h * 0.45
-        draw.ellipse([cx - 12, cy - 8, cx + 12, cy + 8], fill=(255, 150, 40))
-        draw.ellipse([cx - 6, cy - 4, cx + 6, cy + 4], fill=(255, 220, 120))
-        draw.ellipse([x + w * 0.72, y + 8, x + w * 0.72 + 22, y + 22], fill=(90, 96, 110))
+                    draw.rectangle([bx + 4 + c * (bw / 2), wy,
+                                    bx + 4 + c * (bw / 2) + 5, wy + 5], fill=(245, 205, 95))
+        draw.line([x + w * 0.1, y + 5, x + w * 0.5, y + h * 0.4], fill=(255, 120, 60), width=4)
+        draw.line([x + w * 0.3, y + 4, x + w * 0.58, y + h * 0.34], fill=(255, 160, 80), width=3)
+        cx, cy = x + w * 0.54, y + h * 0.44
+        draw.ellipse([cx - 16, cy - 11, cx + 16, cy + 11], fill=(255, 150, 40))
+        draw.ellipse([cx - 8, cy - 5, cx + 8, cy + 5], fill=(255, 225, 130))
+        draw.rectangle([x, ground, x + w, y + h], fill=(16, 20, 36))
+        for px in (0.22, 0.34, 0.68):
+            hx, hy = x + w * px, ground - 9
+            draw.ellipse([hx - 3, hy - 6, hx + 3, hy], fill=(230, 200, 170))
+            draw.rectangle([hx - 3, hy, hx + 3, hy + 8], fill=(200, 60, 50))
+        draw.rectangle([x + w * 0.78, ground - 7, x + w * 0.92, ground], fill=(210, 90, 40))
+        draw.ellipse([x + w * 0.8, ground - 2, x + w * 0.8 + 5, ground + 3], fill=DARK)
+        draw.ellipse([x + w * 0.88, ground - 2, x + w * 0.88 + 5, ground + 3], fill=DARK)
     elif key == "kim":
         scene_box(draw, x, y, w, h, SKY)
-        draw.rectangle([x + w * 0.52, y + h * 0.3, x + w * 0.94, y + h * 0.78], fill=CREAM)
-        draw.polygon([(x + w * 0.5, y + h * 0.3), (x + w * 0.73, y + h * 0.14), (x + w * 0.96, y + h * 0.3)], fill=RED)
+        draw.ellipse([x + w * 0.06, y + h * 0.08, x + w * 0.06 + 30, y + h * 0.26], fill=WHITE)
+        draw.ellipse([x + w * 0.3, y + h * 0.05, x + w * 0.3 + 24, y + h * 0.2], fill=WHITE)
+        draw.rectangle([x + w * 0.54, y + h * 0.32, x + w * 0.96, y + h * 0.8], fill=CREAM)
+        draw.polygon([(x + w * 0.52, y + h * 0.32), (x + w * 0.75, y + h * 0.12), (x + w * 0.98, y + h * 0.32)], fill=RED)
+        for i in range(5):
+            cx = x + w * 0.59 + i * w * 0.07
+            draw.rectangle([cx, y + h * 0.44, cx + 6, y + h * 0.76], fill=GREY)
+        draw.line([x + w * 0.75, y + h * 0.12, x + w * 0.75, y + h * 0.02], fill=DARK, width=2)
+        draw.rectangle([x + w * 0.75, y + h * 0.02, x + w * 0.81, y + h * 0.09], fill=RED)
+        draw.rectangle([x + 6, y + h * 0.54, x + w * 0.5, y + h * 0.8], fill=(26, 92, 56))
         for i in range(4):
-            cx = x + w * 0.58 + i * w * 0.09
-            draw.rectangle([cx, y + h * 0.42, cx + 5, y + h * 0.72], fill=GREY)
-        draw.rectangle([x + 6, y + h * 0.58, x + w * 0.48, y + h * 0.82], fill=(26, 92, 56))
-        for i in range(4):
-            draw.rectangle([x + 12 + i * w * 0.1, y + h * 0.63, x + 12 + i * w * 0.1 + 12, y + h * 0.72], fill=(240, 220, 140))
-        draw.rectangle([x, y + h * 0.86, x + w, y + h], fill=RED)
-        draw.rectangle([x + w * 0.44, y + h * 0.82, x + w * 0.52, y + h * 0.88], fill=DARK)
+            draw.rectangle([x + 12 + i * w * 0.105, y + h * 0.59, x + 12 + i * w * 0.105 + 14, y + h * 0.7], fill=(240, 220, 140))
+        draw.ellipse([x + w * 0.14, y + h * 0.8, x + w * 0.14 + 8, y + h * 0.87], fill=DARK)
+        draw.ellipse([x + w * 0.4, y + h * 0.8, x + w * 0.4 + 8, y + h * 0.87], fill=DARK)
+        for px in (0.62, 0.7, 0.86):
+            hx, hy = x + w * px, y + h * 0.8
+            draw.ellipse([hx - 3, hy - 7, hx + 3, hy - 1], fill=(230, 200, 170))
+            draw.rectangle([hx - 3, hy - 1, hx + 3, hy + 7], fill=DARK)
+        draw.rectangle([x, y + h * 0.88, x + w, y + h], fill=RED)
+        for i in range(9):
+            draw.rectangle([x + 10 + i * w / 9, y + h * 0.9, x + 14 + i * w / 9, y + h * 0.96], fill=DARK)
     elif key == "delhi":
         scene_box(draw, x, y, w, h, (222, 232, 244))
-        cx = x + w * 0.42
-        draw.pieslice([cx - w * 0.2, y + h * 0.18, cx + w * 0.2, y + h * 0.62], 180, 360, fill=(150, 84, 44))
-        draw.rectangle([x + w * 0.14, y + h * 0.42, x + w * 0.7, y + h * 0.78], fill=CREAM)
-        for i in range(5):
-            cx2 = x + w * 0.2 + i * w * 0.1
-            draw.rectangle([cx2, y + h * 0.48, cx2 + 5, y + h * 0.74], fill=GREY)
-        draw.rectangle([x + w * 0.72, y + h * 0.3, x + w * 0.92, y + h * 0.52], fill=WHITE, outline=RULE)
-        draw.line([x + w * 0.76, y + h * 0.42, x + w * 0.81, y + h * 0.48], fill=GREEN, width=4)
-        draw.line([x + w * 0.81, y + h * 0.48, x + w * 0.89, y + h * 0.34], fill=GREEN, width=4)
-        draw.rectangle([x + w * 0.72, y + h * 0.6, x + w * 0.92, y + h * 0.7], fill=(255, 153, 51))
-        draw.rectangle([x + w * 0.72, y + h * 0.7, x + w * 0.92, y + h * 0.8], fill=WHITE)
-        draw.rectangle([x + w * 0.72, y + h * 0.8, x + w * 0.92, y + h * 0.9], fill=(19, 136, 8))
+        draw.ellipse([x + w * 0.82, y + h * 0.06, x + w * 0.82 + 20, y + h * 0.26], fill=(250, 200, 60))
+        draw.ellipse([x + w * 0.06, y + h * 0.1, x + w * 0.06 + 26, y + h * 0.26], fill=WHITE)
+        cx = x + w * 0.4
+        draw.pieslice([cx - w * 0.2, y + h * 0.14, cx + w * 0.2, y + h * 0.6], 180, 360, fill=(150, 84, 44))
+        draw.rectangle([cx - 2, y + h * 0.06, cx + 2, y + h * 0.16], fill=DARK)
+        draw.rectangle([x + w * 0.12, y + h * 0.4, x + w * 0.68, y + h * 0.8], fill=CREAM)
+        for i in range(6):
+            cx2 = x + w * 0.17 + i * w * 0.085
+            draw.rectangle([cx2, y + h * 0.47, cx2 + 6, y + h * 0.76], fill=GREY)
+        draw.rectangle([x + w * 0.08, y + h * 0.8, x + w * 0.72, y + h * 0.86], fill=(170, 120, 80))
+        for px in (0.2, 0.32, 0.46, 0.58):
+            hx, hy = x + w * px, y + h * 0.86
+            draw.ellipse([hx - 3, hy - 7, hx + 3, hy - 1], fill=(200, 150, 110))
+            draw.rectangle([hx - 3, hy - 1, hx + 3, hy + 7], fill=(60, 90, 160))
+        draw.rectangle([x + w * 0.74, y + h * 0.26, x + w * 0.94, y + h * 0.52], fill=WHITE, outline=RULE)
+        draw.line([x + w * 0.78, y + h * 0.4, x + w * 0.83, y + h * 0.47], fill=GREEN, width=4)
+        draw.line([x + w * 0.83, y + h * 0.47, x + w * 0.91, y + h * 0.31], fill=GREEN, width=4)
+        draw.rectangle([x + w * 0.74, y + h * 0.6, x + w * 0.94, y + h * 0.7], fill=(255, 153, 51))
+        draw.rectangle([x + w * 0.74, y + h * 0.7, x + w * 0.94, y + h * 0.8], fill=WHITE)
+        draw.rectangle([x + w * 0.74, y + h * 0.8, x + w * 0.94, y + h * 0.9], fill=(19, 136, 8))
+        draw.ellipse([x + w * 0.82, y + h * 0.72, x + w * 0.86, y + h * 0.78], outline=NAVY, width=2)
     elif key == "un":
         scene_box(draw, x, y, w, h, (214, 228, 240))
         draw.rectangle([x + 8, y + h * 0.3, x + w * 0.55, y + h * 0.82], fill=(140, 170, 205))
@@ -345,8 +376,8 @@ def draw_scene(draw, key, x, y, w, h):
         sh = max(11, int(h * 0.55))
         sy = y + (h - sh) / 2
         draw.rectangle([x + w * 0.37, sy, x + w * 0.63, sy + sh], fill=RED)
-        f_shut = font(SANS_B, 8)
-        draw.text((x + w * 0.5 - tw(draw, "SHUT", f_shut) / 2, sy + sh / 2 - 4), "SHUT", font=f_shut, fill=WHITE)
+        draw.line([x + w * 0.43, sy + 3, x + w * 0.57, sy + sh - 3], fill=WHITE, width=3)
+        draw.line([x + w * 0.57, sy + 3, x + w * 0.43, sy + sh - 3], fill=WHITE, width=3)
     elif key == "spain":
         scene_box(draw, x, y, w, h, (236, 230, 214))
         draw.rectangle([x + 8, y + h * 0.3, x + w * 0.62, y + h * 0.82], fill=CREAM)
@@ -357,7 +388,8 @@ def draw_scene(draw, key, x, y, w, h):
         bx = x + w * 0.68
         draw.rectangle([bx, y + h * 0.22, bx + w * 0.2, y + h * 0.42], fill=NAVY)
         draw.rectangle([bx + w * 0.2, y + h * 0.22, bx + w * 0.29, y + h * 0.42], fill=GREEN)
-        draw.text((bx, y + h * 0.48), "184/350", font=font(SANS_B, 8), fill=INK)
+        for i in range(6):
+            draw.rectangle([bx + i * w * 0.045, y + h * 0.52, bx + i * w * 0.045 + 6, y + h * 0.66], fill=NAVY if i < 4 else GREEN)
     elif key == "gaza":
         scene_box(draw, x, y, w, h, (120, 140, 160))
         for i in range(3):
@@ -405,7 +437,7 @@ def draw_scene(draw, key, x, y, w, h):
             ex = cx + 8 * math.cos(a * math.pi / 3)
             ey = cy + 8 * math.sin(a * math.pi / 3)
             draw.line([cx, cy, ex, ey], fill=DARK, width=2)
-        draw.text((cx + 10, cy - 5), "?", font=font(SANS_B, 11), fill=RED)
+        draw.ellipse([cx + 12, cy - 6, cx + 18, cy], outline=RED, width=2)
     elif key == "bougainville":
         scene_box(draw, x, y, w, h, SEA)
         draw.polygon([(x + w * 0.1, y + h * 0.66), (x + w * 0.34, y + h * 0.36),
@@ -418,29 +450,174 @@ def draw_scene(draw, key, x, y, w, h):
         scene_box(draw, x, y, w, h, GREY)
 
 
+def scene_strip(draw, key, x, y, w, h):
+    """Thin bold icon strip for medium panels: one clear motif, no detail."""
+    if key == "un":
+        scene_box(draw, x, y, w, h, (190, 212, 232))
+        draw.rectangle([x + 6, y + 3, x + w * 0.3, y + h - 3], fill=(140, 170, 205))
+        fx = x + w * 0.42
+        draw.line([fx, y + 2, fx, y + h - 2], fill=DARK, width=3)
+        draw.rectangle([fx, y + 2, fx + w * 0.22, y + h * 0.55], fill=(70, 130, 200))
+        draw.line([x + w * 0.72, y + h * 0.4, x + w * 0.95, y + h * 0.4], fill=DARK, width=3)
+        draw.polygon([(x + w * 0.75, y + h * 0.4), (x + w * 0.8, y + h - 3), (x + w * 0.7, y + h - 3)], fill=GOLD)
+        draw.polygon([(x + w * 0.9, y + h * 0.4), (x + w * 0.95, y + h - 3), (x + w * 0.85, y + h - 3)], fill=GOLD)
+    elif key == "boat":
+        scene_box(draw, x, y, w, h, SEA)
+        draw.polygon([(x + w * 0.12, y + h * 0.45), (x + w * 0.5, y + h * 0.45),
+                      (x + w * 0.44, y + h * 0.75), (x + w * 0.18, y + h * 0.75)], fill=BROWN)
+        draw.line([x + w * 0.3, y + h * 0.45, x + w * 0.3, y + 3], fill=DARK, width=3)
+        cx, cy = x + w * 0.72, y + h * 0.5
+        draw.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], outline=WHITE, width=4)
+        draw.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], outline=ORANGE, width=2)
+        for i in range(4):
+            wx = x + w * 0.55 + i * w * 0.11
+            draw.arc([wx, y + h * 0.6, wx + w * 0.09, y + h * 1.1], 0, 180, fill=SKY, width=2)
+    elif key == "epstein":
+        scene_box(draw, x, y, w, h, (224, 232, 240))
+        draw.pieslice([x + w * 0.1, y + 2, x + w * 0.34, y + h * 0.7], 180, 360, fill=(120, 140, 170))
+        draw.rectangle([x + w * 0.06, y + h * 0.45, x + w * 0.38, y + h - 3], fill=CREAM)
+        draw.rectangle([x + w * 0.52, y + 3, x + w * 0.82, y + h - 3], fill=WHITE, outline=RULE)
+        draw.line([x + w * 0.56, y + h * 0.35, x + w * 0.78, y + h * 0.35], fill=GREY, width=2)
+        draw.line([x + w * 0.56, y + h * 0.6, x + w * 0.78, y + h * 0.6], fill=GREY, width=2)
+        draw.rectangle([x + w * 0.86, y + h * 0.3, x + w * 0.96, y + h * 0.7], fill=RED)
+    elif key == "chip":
+        scene_box(draw, x, y, w, h, (232, 236, 240))
+        draw.polygon([(x + 6, y + h * 0.4), (x + w * 0.2, y + 3), (x + w * 0.34, y + h * 0.4)], fill=(120, 130, 150))
+        draw.rectangle([x + 6, y + h * 0.4, x + w * 0.34, y + h - 3], fill=(150, 160, 175))
+        cx, cy = x + w * 0.62, y + h * 0.5
+        draw.rectangle([cx - 18, cy - 6, cx + 18, cy + 6], fill=(24, 90, 60), outline=DARK)
+        draw.rectangle([cx - 8, cy - 3, cx + 8, cy + 3], fill=(60, 180, 110))
+        for i in range(4):
+            px = cx - 14 + i * 9
+            draw.line([px, cy - 6, px, cy - 9], fill=GOLD, width=3)
+            draw.line([px, cy + 6, px, cy + 9], fill=GOLD, width=3)
+    elif key == "clipper":
+        scene_box(draw, x, y, w, h, (14, 24, 54))
+        draw.ellipse([x + w * 0.08, y + h * 0.4, x + w * 0.42, y + h * 1.4], fill=(52, 120, 190))
+        draw.arc([x + w * 0.02, y - h * 0.4, x + w * 0.98, y + h * 1.2], 300, 55, fill=(255, 210, 90), width=2)
+        cx, cy = x + w * 0.78, y + h * 0.4
+        draw.rectangle([cx - 5, cy - 5, cx + 5, cy + 5], fill=(220, 220, 230))
+        draw.rectangle([cx - 24, cy - 3, cx - 7, cy + 3], fill=(90, 130, 210))
+        draw.rectangle([cx + 7, cy - 3, cx + 24, cy + 3], fill=(90, 130, 210))
+    elif key == "border":
+        scene_box(draw, x, y, w, h, (210, 220, 226))
+        for i in range(7):
+            px = x + 10 + i * (w - 20) / 6
+            draw.rectangle([px - 3, y + 2, px + 3, y + h - 2], fill=DARK)
+        draw.rectangle([x + 4, y + h * 0.3, x + w - 4, y + h * 0.45], fill=RED)
+        draw.rectangle([x + 4, y + h * 0.62, x + w - 4, y + h * 0.77], fill=WHITE)
+        draw.rectangle([x + w * 0.42, y + 3, x + w * 0.58, y + h - 3], fill=RED)
+        draw.line([x + w * 0.46, y + 5, x + w * 0.54, y + h - 5], fill=WHITE, width=3)
+        draw.line([x + w * 0.54, y + 5, x + w * 0.46, y + h - 5], fill=WHITE, width=3)
+    elif key == "spain":
+        scene_box(draw, x, y, w, h, (236, 230, 214))
+        draw.polygon([(x + 6, y + h * 0.4), (x + w * 0.24, y + 3), (x + w * 0.42, y + h * 0.4)], fill=(170, 60, 50))
+        draw.rectangle([x + 6, y + h * 0.4, x + w * 0.42, y + h - 3], fill=CREAM)
+        for i in range(7):
+            sx = x + w * 0.52 + i * w * 0.062
+            draw.rectangle([sx, y + h * 0.3, sx + 7, y + h * 0.72], fill=NAVY if i < 5 else GREEN)
+    elif key == "gaza":
+        scene_box(draw, x, y, w, h, (120, 140, 160))
+        for i in range(4):
+            tx = x + 10 + i * w * 0.22
+            draw.polygon([(tx, y + h - 4), (tx + w * 0.09, y + 4), (tx + w * 0.18, y + h - 4)], fill=CREAM, outline=GREY)
+        draw.rectangle([x, y + h - 4, x + w, y + h], fill=SEA)
+        for i in range(7):
+            rx = x + 10 + i * w / 7
+            draw.line([rx, y + 2, rx - 4, y + 8], fill=SKY, width=2)
+    elif key == "cali":
+        scene_box(draw, x, y, w, h, (150, 170, 190))
+        draw.polygon([(x, y + h), (x + w * 0.35, y + h * 0.3), (x + w * 0.62, y + h)], fill=(90, 120, 90))
+        draw.polygon([(x + w * 0.45, y + h), (x + w * 0.75, y + h * 0.4), (x + w, y + h)], fill=(70, 100, 75))
+        draw.rectangle([x + w * 0.42, y + h * 0.5, x + w * 0.56, y + h * 0.75], fill=CREAM)
+        draw.polygon([(x + w * 0.4, y + h * 0.5), (x + w * 0.49, y + h * 0.35), (x + w * 0.58, y + h * 0.5)], fill=BROWN)
+        draw.rectangle([x, y + h - 3, x + w, y + h], fill=SEA)
+    elif key == "chess":
+        scene_box(draw, x, y, w, h, (240, 232, 210))
+        s = h / 2
+        for r in range(2):
+            for c in range(8):
+                fill = (70, 50, 30) if (r + c) % 2 else (245, 240, 220)
+                draw.rectangle([x + 6 + c * s, y + r * s, x + 6 + (c + 1) * s, y + (r + 1) * s], fill=fill)
+        cx, cy = x + w * 0.82, y + h * 0.5
+        draw.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=WHITE, outline=DARK, width=2)
+        draw.line([cx, cy, cx, cy - 5], fill=DARK, width=2)
+        draw.line([cx, cy, cx + 4, cy + 2], fill=RED, width=2)
+    elif key == "tanker":
+        scene_box(draw, x, y, w, h, (190, 214, 230))
+        draw.rectangle([x, y + h * 0.66, x + w, y + h], fill=SEA)
+        draw.polygon([(x + w * 0.1, y + h * 0.66), (x + w * 0.8, y + h * 0.66),
+                      (x + w * 0.74, y + h * 0.45), (x + w * 0.16, y + h * 0.45)], fill=(60, 60, 70))
+        draw.rectangle([x + w * 0.64, y + h * 0.2, x + w * 0.74, y + h * 0.45], fill=WHITE, outline=GREY)
+        draw.rectangle([x + w * 0.28, y + h * 0.38, x + w * 0.58, y + h * 0.45], fill=ORANGE)
+        cx, cy = x + w * 0.9, y + h * 0.72
+        draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=DARK)
+        for a in range(6):
+            import math
+            draw.line([cx, cy, cx + 6 * math.cos(a * math.pi / 3), cy + 6 * math.sin(a * math.pi / 3)], fill=DARK, width=2)
+    elif key == "bougainville":
+        scene_box(draw, x, y, w, h, SEA)
+        draw.polygon([(x + w * 0.06, y + h * 0.7), (x + w * 0.3, y + h * 0.3),
+                      (x + w * 0.58, y + h * 0.4), (x + w * 0.82, y + h * 0.7)], fill=(66, 150, 80))
+        draw.polygon([(x + w * 0.28, y + h * 0.36), (x + w * 0.42, y + 3), (x + w * 0.54, y + h * 0.4)], fill=(50, 120, 65))
+        draw.rectangle([x + w * 0.86, y + 3, x + w * 0.97, y + h - 3], fill=WHITE, outline=RULE)
+        draw.line([x + w * 0.88, y + h * 0.6, x + w * 0.91, y + h * 0.78], fill=GREEN, width=2)
+        draw.line([x + w * 0.91, y + h * 0.78, x + w * 0.95, y + h * 0.3], fill=GREEN, width=2)
+    else:
+        scene_box(draw, x, y, w, h, GREY)
+
+
 # Simplified world outline for the pin map (own polygons, rough shapes).
 CONTINENTS = [
-    [(0.04, 0.30), (0.10, 0.16), (0.22, 0.12), (0.30, 0.18), (0.31, 0.30), (0.26, 0.40), (0.20, 0.46), (0.13, 0.42), (0.06, 0.38)],
-    [(0.22, 0.50), (0.30, 0.52), (0.33, 0.64), (0.29, 0.82), (0.25, 0.88), (0.22, 0.70), (0.20, 0.58)],
-    [(0.44, 0.20), (0.54, 0.14), (0.58, 0.22), (0.54, 0.30), (0.47, 0.30), (0.43, 0.26)],
-    [(0.45, 0.36), (0.57, 0.34), (0.60, 0.48), (0.55, 0.66), (0.50, 0.72), (0.46, 0.58), (0.44, 0.44)],
-    [(0.58, 0.16), (0.78, 0.10), (0.90, 0.16), (0.88, 0.30), (0.80, 0.42), (0.70, 0.46), (0.64, 0.56), (0.60, 0.44), (0.58, 0.30)],
-    [(0.66, 0.48), (0.72, 0.50), (0.70, 0.60), (0.67, 0.56)],
-    [(0.78, 0.62), (0.90, 0.60), (0.93, 0.72), (0.86, 0.80), (0.79, 0.74)],
+    # North America: Alaska left, Canada top, US middle, Mexico/Central tail
+    [(0.01, 0.32), (0.04, 0.16), (0.09, 0.07), (0.16, 0.05), (0.23, 0.07), (0.28, 0.05),
+     (0.305, 0.11), (0.29, 0.17), (0.30, 0.23), (0.27, 0.29), (0.275, 0.35), (0.25, 0.39),
+     (0.24, 0.44), (0.255, 0.47), (0.225, 0.47), (0.19, 0.44), (0.165, 0.50), (0.145, 0.53),
+     (0.13, 0.49), (0.09, 0.42), (0.04, 0.39), (0.015, 0.36)],
+    # South America: bulge east at top, long taper south
+    [(0.195, 0.55), (0.24, 0.52), (0.295, 0.54), (0.325, 0.62), (0.31, 0.72), (0.29, 0.84),
+     (0.27, 0.95), (0.25, 0.96), (0.235, 0.84), (0.215, 0.70), (0.20, 0.61)],
+    # Europe: Iberia bottom-left, Scandinavia top, east edge to Urals
+    [(0.41, 0.32), (0.415, 0.25), (0.445, 0.22), (0.455, 0.15), (0.495, 0.08), (0.54, 0.09),
+     (0.545, 0.16), (0.575, 0.17), (0.575, 0.24), (0.55, 0.29), (0.52, 0.27), (0.50, 0.31),
+     (0.475, 0.30), (0.46, 0.35), (0.44, 0.35), (0.42, 0.35)],
+    # Britain
+    [(0.42, 0.16), (0.44, 0.13), (0.445, 0.20), (0.425, 0.22)],
+    # Africa: north coast flat, west bulge, horn, south taper
+    [(0.425, 0.42), (0.46, 0.38), (0.53, 0.38), (0.57, 0.41), (0.60, 0.47), (0.585, 0.54),
+     (0.56, 0.62), (0.545, 0.74), (0.52, 0.82), (0.495, 0.80), (0.47, 0.67), (0.445, 0.55),
+     (0.43, 0.49)],
+    # Madagascar
+    [(0.565, 0.65), (0.585, 0.66), (0.575, 0.77), (0.56, 0.75)],
+    # Asia: Siberia band, Arabia wedge, India triangle, SE Asia leg, China east
+    [(0.575, 0.22), (0.61, 0.09), (0.71, 0.04), (0.83, 0.05), (0.92, 0.11), (0.905, 0.20),
+     (0.855, 0.25), (0.835, 0.34), (0.795, 0.38), (0.775, 0.47), (0.755, 0.56), (0.735, 0.49),
+     (0.715, 0.42), (0.69, 0.50), (0.672, 0.62), (0.655, 0.55), (0.64, 0.44), (0.62, 0.42),
+     (0.605, 0.36), (0.59, 0.44), (0.575, 0.32)],
+    # Japan arc
+    [(0.845, 0.30), (0.868, 0.25), (0.885, 0.20), (0.872, 0.31), (0.85, 0.35)],
+    # Indonesia
+    [(0.715, 0.63), (0.76, 0.63), (0.78, 0.66), (0.725, 0.67)],
+    [(0.80, 0.60), (0.845, 0.61), (0.835, 0.65), (0.80, 0.64)],
+    # Australia: flat top, cape east, south coast
+    [(0.775, 0.70), (0.82, 0.64), (0.885, 0.64), (0.915, 0.70), (0.90, 0.80), (0.85, 0.85),
+     (0.795, 0.84), (0.77, 0.78)],
+    # New Zealand
+    [(0.93, 0.83), (0.952, 0.87), (0.94, 0.92), (0.922, 0.88)],
 ]
 
 PINS = {
-    1: (0.575, 0.14), 2: (0.81, 0.28), 3: (0.69, 0.44), 4: (0.605, 0.30),
-    5: (0.425, 0.48), 6: (0.21, 0.28), 7: (0.175, 0.35), 8: (0.46, 0.62),
-    9: (0.52, 0.06), 10: (0.435, 0.30), 11: (0.57, 0.50), 12: (0.075, 0.33),
-    13: (0.47, 0.16), 14: (0.64, 0.36), 15: (0.915, 0.60),
+    1: (0.568, 0.23), 2: (0.818, 0.31), 3: (0.672, 0.50), 4: (0.598, 0.35),
+    5: (0.432, 0.47), 6: (0.238, 0.31), 7: (0.19, 0.35), 8: (0.46, 0.62),
+    9: (0.532, 0.12), 10: (0.43, 0.30), 11: (0.583, 0.45), 12: (0.062, 0.35),
+    13: (0.468, 0.22), 14: (0.628, 0.39), 15: (0.928, 0.64),
 }
 
 
 def region_counts():
     counts = {r: 0 for r in REGION_ORDER}
     key = {"EUROPE": "EUROPE", "EAST ASIA": "E.ASIA", "SOUTH ASIA": "S.ASIA",
-           "MIDDLE EAST": "M.EAST", "AFRICA": "AFRICA", "NORTH AMERICA": "N.AMERICA",
+           "MIDDLE EAST": "M.EAST", "AFRICA": "AFRICA", "N.AMERICA": "N.AMERICA",
            "GLOBAL": "GLOBAL", "OCEANIA": "OCEANIA"}
     for p in PANELS:
         counts[key[p["tag"].split(" · ")[0]]] += 1
@@ -449,41 +626,48 @@ def region_counts():
     return counts
 
 
-SHORT_REGION = {"MIDDLE EAST": "M.EAST", "NORTH AMERICA": "N.AMERICA",
-                "SOUTH ASIA": "S.ASIA", "EAST ASIA": "E.ASIA"}
+SHORT_REGION = {"MIDDLE EAST": "M.EAST", "SOUTH ASIA": "S.ASIA",
+                "EAST ASIA": "E.ASIA"}
 
 
 def draw_panel(draw, p, x, y, w, h, lead):
-    draw.rectangle([x, y, x + w, y + h], outline=RULE, width=1)
-    scene_h = 38 if lead else 20
-    draw_scene(draw, p["scene"], x + 5, y + 4, w - 10, scene_h)
-    ty = y + 4 + scene_h + 3
-    tag_text = p["tag"]
-    if not lead:
+    # White card on paper: black headlines keep maximum contrast; colour
+    # is reserved for the tag line and the two chips.
+    draw.rectangle([x, y, x + w, y + h], fill=WHITE, outline=RULE, width=1)
+    if lead:
+        draw.rectangle([x, y, x + w, y + 4], fill=RED)
+        draw_scene(draw, p["scene"], x + 6, y + 8, w - 12, 80)
+        ty = y + 92
+        tag = f'{p["n"]} · {p["tag"]}'
+        draw.text((x + 7, ty), tag, font=F_TAG, fill=RED)
+        peg_w = tw(draw, p["peg"], F_SRC) + 10
+        peg_chip(draw, x + w - 7 - peg_w, ty - 1, p["peg"])
+        ty += 16
+        for line in wrap(draw, p["head"], F_LEAD_H, w - 14, 2):
+            draw.text((x + 7, ty), line, font=F_LEAD_H, fill=INK)
+            ty += 33
+        ty += 1
+        for line in wrap(draw, p["facts"], F_FACT_L, w - 14, 2):
+            draw.text((x + 7, ty), line, font=F_FACT_L, fill=INK)
+            ty += 15
+    else:
+        scene_strip(draw, p["scene"], x + 5, y + 3, w - 10, 16)
+        ty = y + 21
+        tag_text = p["tag"]
         for full, short in SHORT_REGION.items():
             tag_text = tag_text.replace(full, short)
-    tag = f'{p["n"]} · {tag_text}'
-    tag_font = F_TAG if lead else F_TAG_S
-    peg_w = tw(draw, p["peg"], F_SRC) + 10
-    if tw(draw, tag, tag_font) + peg_w > w - 16:
-        tag_font = F_TAG_XS
-    draw.text((x + 6, ty), tag, font=tag_font, fill=RED)
-    peg_chip(draw, x + w - 6 - peg_w, ty - 1, p["peg"])
-    ty += 14 if lead else 12
-    hf = F_LEAD_H if lead else F_GRID_H
-    hlh = 27 if lead else 18
-    for line in wrap(draw, p["head"], hf, w - 12, 2):
-        draw.text((x + 6, ty), line, font=hf, fill=INK)
-        ty += hlh
-    ty += 2
-    ff = F_FACT_L if lead else F_FACT
-    flh = 14 if lead else 12
-    by = y + h - 17
-    for line in wrap(draw, p["facts"], ff, w - 12, 3):
-        if ty + flh > by - 1:
-            break
-        draw.text((x + 6, ty), line, font=ff, fill=INK)
-        ty += flh
+        tag = f'{p["n"]} · {tag_text}'
+        draw.text((x + 6, ty), tag, font=F_TAG_S, fill=RED)
+        peg_w = tw(draw, p["peg"], F_SRC) + 10
+        peg_chip(draw, x + w - 6 - peg_w, ty - 1, p["peg"])
+        ty += 12
+        for line in wrap(draw, p["head"], F_GRID_H, w - 12, 2):
+            draw.text((x + 6, ty), line, font=F_GRID_H, fill=INK)
+            ty += 17
+        ty += 1
+        for line in wrap(draw, p["facts"], F_FACT, w - 12, 1):
+            draw.text((x + 6, ty), line, font=F_FACT, fill=INK)
+    by = y + h - 16
     draw.text((x + 6, by + 2), "SOURCE: " + p["src"], font=F_SRC, fill=MUTED)
     cx = x + w - 6 - (tw(draw, p["chip"], F_SRC) + 10)
     chip(draw, cx, by, p["chip"], CHIP_FILL[p["chip"]])
@@ -497,98 +681,89 @@ def render():
     n_regions = sum(1 for v in counts.values() if v > 0)
 
     # Masthead: the 62pt serif title's ink sits 20-82px below its draw y,
-    # so draw it at y=6 (ink 26-88) and put the subtitle clear below it.
-    d.text((10, 3), "THE WORLD IN ONE DAY", font=F_KICKER, fill=RED)
+    # so draw it at y=2 (ink 22-84) and put the subtitle clear below it.
+    d.text((10, 2), "THE WORLD IN ONE DAY", font=F_KICKER, fill=RED)
     right = f"{total} STORIES · {n_regions} REGIONS · 15 DRAWN SCENES · THU 3 DEC 2026"
-    d.text((W - 10 - tw(d, right, F_KICKER), 3), right, font=F_KICKER, fill=INK)
-    d.text((8, 6), "Thursday 3 December 2026", font=F_DATE, fill=INK)
-    d.text((10, 90), "Kyiv counts its dead · Kim heads home · Delhi votes on new map", font=F_SUB, fill=INK)
-    d.line([8, 116, W - 8, 116], fill=RULE, width=2)
+    d.text((W - 10 - tw(d, right, F_KICKER), 2), right, font=F_KICKER, fill=INK)
+    d.text((8, 2), "Thursday 3 December 2026", font=F_DATE, fill=INK)
+    d.text((10, 84), "Kyiv counts its dead · Kim heads home · Delhi votes", font=F_SUB, fill=INK)
+    d.line([8, 106, W - 8, 106], fill=RULE, width=2)
 
-    # Region strip + timeline, each line in its own band with clear gaps
+    # Compact region + timeline strips: one line each.
     parts = " · ".join(f"{r} {counts[r]}" for r in REGION_ORDER)
-    d.text((10, 120), parts, font=F_TAG, fill=INK)
-    timeline = [("OVERNIGHT", "Kyiv toll counted"), ("MORNING", "Gambia campaign ends"),
-                ("MIDDAY", "Delhi vote (IST)"), ("AFTERNOON", "Game 8 14:00 · Huang 15:00"),
-                ("TONIGHT", "Clipper 20:14 UTC")]
-    for i, (label, what) in enumerate(timeline):
-        tx = 10 + i * 202
-        d.text((tx, 134), label, font=F_SRC, fill=RED)
-        d.text((tx, 146), what, font=F_SRC, fill=INK)
-    d.line([8, 161, W - 8, 161], fill=RULE, width=1)
+    d.text((10, 110), parts, font=F_TAG, fill=INK)
+    d.text((10, 124), "Kyiv toll · Delhi vote · Game 8 14:00 · Huang 15:00 · Clipper 20:14 UTC",
+           font=F_SRC, fill=RED)
+    d.line([8, 138, W - 8, 138], fill=RULE, width=1)
 
-    # Leads y 165-327
+    # Leads y 142-350: three large cards, rich scenes, 30pt headlines.
     lead_w = (W - 16 - 12) // 3
     for i in range(3):
-        draw_panel(d, PANELS[i], 8 + i * (lead_w + 6), 165, lead_w, 162, True)
+        draw_panel(d, PANELS[i], 8 + i * (lead_w + 6), 142, lead_w, 208, True)
 
-    # Grid 4-15 y 331-694 (3 rows of 119)
+    # Medium grid 4-15 y 354-600: 4 cols x 3 rows of 80px.
     gw = (W - 16 - 18) // 4
     for i, p in enumerate(PANELS[3:]):
         gx = 8 + (i % 4) * (gw + 6)
-        gy = 331 + (i // 4) * 122
-        draw_panel(d, p, gx, gy, gw, 119, False)
+        gy = 354 + (i // 4) * 83
+        draw_panel(d, p, gx, gy, gw, 80, False)
 
-    # Map + number strip y 698-788
-    d.rectangle([8, 698, 560, 788], outline=RULE, width=1)
-    d.text((14, 700), "WHERE IT HAPPENED — PINS 1-15", font=F_ZONE, fill=INK)
-    mx, my, mw, mh = 14, 710, 540, 74
+    # Map + key numbers y 604-730.
+    d.rectangle([8, 604, 560, 730], fill=(214, 230, 240), outline=RULE, width=1)
+    d.text((14, 606), "WHERE IT HAPPENED — PINS 1-15", font=F_ZONE, fill=INK)
+    mx, my, mw, mh = 14, 618, 540, 106
     for poly in CONTINENTS:
         pts = [(mx + px * mw, my + py * mh) for px, py in poly]
-        d.polygon(pts, fill=(196, 186, 158), outline=(150, 140, 112))
-    f_pin = font(SANS_B, 8)
+        d.polygon(pts, fill=(196, 186, 158), outline=(140, 130, 102))
     for n, (px, py) in PINS.items():
         cx, cy = mx + px * mw, my + py * mh
-        d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=RED)
+        d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=RED, outline=WHITE)
         s = str(n)
-        d.text((cx - tw(d, s, f_pin) / 2, cy - 4), s, font=f_pin, fill=WHITE)
-    d.rectangle([568, 698, W - 8, 788], fill=NAVY)
-    d.text((576, 700), "KEY NUMBERS — SOURCES ON PANELS", font=F_ZONE, fill=WHITE)
+        d.text((cx - tw(d, s, F_PIN) / 2, cy - 5), s, font=F_PIN, fill=WHITE)
+    d.rectangle([568, 604, W - 8, 730], fill=NAVY)
+    d.text((576, 606), "KEY NUMBERS — SEE PANELS", font=F_ZONE, fill=WHITE)
     col_w = (W - 8 - 568 - 16) // 2
     for i, (big, sub) in enumerate(STRIP):
         cx = 576 + (i % 2) * col_w
-        cy = 711 + (i // 2) * 25
+        cy = 625 + (i // 2) * 34
         d.text((cx, cy), big, font=F_STRIP_BIG, fill=WHITE)
-        d.text((cx, cy + 17), sub, font=F_STRIP_SUB, fill=(210, 222, 238))
+        d.text((cx + tw(d, big, F_STRIP_BIG) + 7, cy + 6), sub, font=F_STRIP_SUB, fill=(210, 222, 238))
 
-    # ALSO y 792-939: 10px between columns, tag kept 6px off the right edge
-    d.text((10, 792), "ALSO ON THURSDAY 3 DECEMBER — STORIES 16-48  (T = TODAY · U = UPDATE)", font=F_ZONE, fill=INK)
-    col_w2 = (W - 16 - 20) // 3
-    rows = 11
+    # ALSO y 734-950: two wide columns, 11px type, airy rows.
+    d.text((10, 734), "ALSO — STORIES 16-48  (T = TODAY · U = UPDATE)", font=F_ZONE, fill=INK)
+    col_w2 = (W - 16 - 16) // 2
+    rows = 17
     for i, (n, head, region, peg, ch, src) in enumerate(ALSO):
         col, row = i // rows, i % rows
-        x = 8 + col * (col_w2 + 10)
-        y = 804 + row * 12
+        x = 8 + col * (col_w2 + 16)
+        y = 747 + row * 12
         peg_l = "T" if peg == "TODAY" else "U"
-        tag = f"{region}·{ch[:4]}"
-        tag_w = tw(d, tag, F_SRC)
-        head_fit = head
-        while tw(d, f"{n} {peg_l} {head_fit} — {src}", F_ALSO) > col_w2 - tag_w - 16 and " " in head_fit:
-            head_fit = head_fit.rsplit(" ", 1)[0]
-        d.text((x, y), f"{n} {peg_l} {head_fit} — {src}", font=F_ALSO, fill=INK)
-        d.text((x + col_w2 - 6 - tag_w, y + 1), tag, font=F_SRC, fill=RED)
+        tag = f"{region} · {ch[:4]}"
+        tag_w = tw(d, tag, F_ALSO_TAG)
+        d.text((x, y), f"{n} {peg_l}  {head} — {src}", font=F_ALSO, fill=INK)
+        d.text((x + col_w2 - tag_w, y + 1), tag, font=F_ALSO_TAG, fill=RED)
 
-    # DATE CHECK y 943-985 (2 lines at 10pt)
-    d.rectangle([8, 943, W - 8, 985], outline=RED, width=1)
-    d.text((14, 945), "DATE CHECK — NOT 3 DECEMBER, AND WHY THEY ARE HERE", font=F_ZONE, fill=RED)
-    dy = 960
-    for line in wrap(d, DATE_CHECK, F_DATECHECK, W - 28, 3):
+    # DATE CHECK y 953-991.
+    d.rectangle([8, 953, W - 8, 991], outline=RED, width=1)
+    d.text((14, 955), "DATE CHECK — NOT 3 DECEMBER", font=F_ZONE, fill=RED)
+    dy = 970
+    for line in wrap(d, DATE_CHECK, F_DATECHECK, W - 28, 2):
         d.text((14, dy), line, font=F_DATECHECK, fill=INK)
         dy += 11
 
-    # Footer y 989-1016, leaving an 8px bottom margin
+    # Footer y 994-1018, inside the frame.
     lx = 10
     for label, expl in [("CONFIRMED", "2+ outlets"), ("REPORTED", "1 outlet"),
                         ("CLAIM", "party claim"), ("OFFICIAL", "official report")]:
-        lx += chip(d, lx, 989, label, CHIP_FILL[label]) + 3
-        d.text((lx, 991), expl, font=F_SRC, fill=INK)
+        lx += chip(d, lx, 994, label, CHIP_FILL[label]) + 3
+        d.text((lx, 996), expl, font=F_SRC, fill=INK)
         lx += tw(d, expl, F_SRC) + 10
-    lx += peg_chip(d, lx, 989, "TODAY") + 3
-    d.text((lx, 991), "3 Dec event", font=F_SRC, fill=INK)
+    lx += peg_chip(d, lx, 994, "TODAY") + 3
+    d.text((lx, 996), "3 Dec event", font=F_SRC, fill=INK)
     lx += tw(d, "3 Dec event", F_SRC) + 10
-    lx += peg_chip(d, lx, 989, "UPDATE") + 3
-    d.text((lx, 991), "3 Dec update, origin dated", font=F_SRC, fill=INK)
-    d.text((10, 1005), "Every story here happened or was first reported on Thursday 3 December 2026 — updates name the earlier date they update. Scenes drawn, not photos.",
+    lx += peg_chip(d, lx, 994, "UPDATE") + 3
+    d.text((lx, 996), "3 Dec update, origin dated", font=F_SRC, fill=INK)
+    d.text((10, 1008), "Every story happened or was first reported Thursday 3 December 2026. Updates name the earlier date. Scenes drawn, not photos.",
            font=F_SRC, fill=INK)
     return img
 
