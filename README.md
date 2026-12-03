@@ -8,7 +8,7 @@ An entry for the [make.fun](https://make.fun) competition
 [news-image-20261203](https://make.fun/c/news-image-20261203): sum up
 Thursday 3 December 2026's world news in one image.
 
-The entry is a one-page newspaper front page, 1024×1024: 48 stories
+The entry is a one-page newspaper front page, 1024×1024: 39 stories
 across 10 regions, 15 of them with drawn scenes. Every story carries
 its source outlet and a status chip (CONFIRMED, REPORTED, CLAIM or
 OFFICIAL), plus a date tag — TODAY for events that happened or were

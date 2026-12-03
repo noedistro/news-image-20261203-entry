@@ -48,15 +48,16 @@ def font(path, size):
 
 F_DATE = font(SERIF_B, 62)
 F_LEAD_H = font(SERIF_B, 30)
-F_GRID_H = font(SERIF_B, 16)
+F_GRID_H = font(SERIF_B, 17)
 F_FACT = font(SANS_SB, 12)
 F_FACT_L = font(SANS_SB, 13)
+F_WHY = font(SANS_SB, 12)
 F_TAG = font(SANS_B, 11)
 F_TAG_S = font(SANS_B, 10)
 F_SRC = font(SANS_B, 10)
-F_ALSO = font(SANS_SB, 11)
+F_ALSO = font(SANS_SB, 12)
 F_ALSO_TAG = font(SANS_B, 10)
-F_STRIP_BIG = font(SANS_B, 19)
+F_STRIP_BIG = font(SANS_B, 20)
 F_STRIP_SUB = font(SANS_SB, 10)
 F_DATECHECK = font(SANS_SB, 11)
 F_KICKER = font(SANS_B, 13)
@@ -71,14 +72,17 @@ PANELS = [
     dict(n=1, tag="EUROPE · UKRAINE", peg="UPDATE", chip="CONFIRMED",
          head="Kyiv counts its dead",
          facts="German embassy damaged; 10 Kyiv, 6 Kharkiv dead. Nationwide toll disputed: 24 vs 21.",
+         why="An embassy hit widens the war's targets.",
          src="AFP · Reuters", scene="kyiv"),
     dict(n=2, tag="EAST ASIA · CHINA", peg="UPDATE", chip="CONFIRMED",
          head="Kim heads home",
          facts="First state visit since 1982; Xi pledges closer ties; home Thu.",
+         why="Beijing-Pyongyang warms; Washington watches.",
          src="AP · KCNA", scene="kim"),
     dict(n=3, tag="SOUTH ASIA · INDIA", peg="TODAY", chip="CONFIRMED",
          head="Delhi votes on map",
          facts="Lok Sabha 363-166 (1 Dec); govt counts 175, needs 163. Vote today.",
+         why="The map decides power for a decade.",
          src="IANS · PTI", scene="delhi"),
     dict(n=4, tag="MIDDLE EAST · LEBANON", peg="UPDATE", chip="OFFICIAL",
          head="UN: Lebanon war crimes",
@@ -90,7 +94,7 @@ PANELS = [
          src="BBC · IOM", scene="boat"),
     dict(n=6, tag="N.AMERICA · USA", peg="UPDATE", chip="CONFIRMED",
          head="Epstein bill awaits Trump",
-         facts="Unanimous 2 Dec; DOJ opposes.",
+         facts="Unanimous 2 Dec.",
          src="NPR · Reuters", scene="epstein"),
     dict(n=7, tag="N.AMERICA · USA", peg="TODAY", chip="CONFIRMED",
          head="Nvidia chief testifies",
@@ -114,7 +118,7 @@ PANELS = [
          src="Al Jazeera · MSF", scene="gaza"),
     dict(n=12, tag="N.AMERICA · USA", peg="UPDATE", chip="CONFIRMED",
          head="California counts damage",
-         facts="10in, 1-2 Dec; 72yo presumed dead.",
+         facts="10in rain; 1 presumed dead.",
          src="NWS · AP", scene="cali"),
     dict(n=13, tag="EUROPE · GENEVA", peg="TODAY", chip="CONFIRMED",
          head="Gukesh chases: Game 8",
@@ -122,49 +126,42 @@ PANELS = [
          src="FIDE · Chess.com", scene="chess"),
     dict(n=14, tag="MIDDLE EAST · HORMUZ", peg="UPDATE", chip="CLAIM",
          head="Iran: tankers mined",
-         facts="Claim 1 Dec; Brent $95.53, 02:05 GMT.",
+         facts="Claim 1 Dec; Brent $95.53.",
          src="Reuters · Tasnim", scene="tanker"),
     dict(n=15, tag="OCEANIA · PNG", peg="UPDATE", chip="CONFIRMED",
          head="Toroama: peace first",
-         facts="81-25 vote (2 Dec); peace first.",
+         facts="81-25 vote (2 Dec).",
          src="RNZ · Reuters", scene="bougainville"),
 ]
 
-# ALSO stories 16-48: (number, headline, region tag, peg, chip, source)
+# ALSO stories 16-39 (v6: the 24 strongest of v5's 33, larger type —
+# the S2 duel judge called v5's lower section dense and cluttered):
+# (number, headline, region tag, peg, chip, source)
 ALSO = [
     (16, "Eisenkot path narrows", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
     (17, "Pope condemns church fires", "M.EAST", "UPDATE", "CONFIRMED", "AP"),
     (18, "UN: famine risk, Sudan/Somalia", "AFRICA", "TODAY", "CONFIRMED", "UN News"),
     (19, "Gambia campaign ends", "AFRICA", "TODAY", "CONFIRMED", "AP"),
-    (20, "CRPD at 20", "GLOBAL", "TODAY", "CONFIRMED", "UN"),
-    (21, "Newcastle 2-1 Man Utd (late Wed)", "EUROPE", "UPDATE", "CONFIRMED", "BBC"),
-    (22, "US court split: rifles", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
-    (23, "Hasan execution set 1pm; appeal due", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
-    (24, "Mexico lawmakers camp", "LAT.AMERICA", "UPDATE", "CONFIRMED", "Reuters"),
-    (25, "Paraguay charges ex-first-lady", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
-    (26, "Houthi debris hits Riyadh tower; 4 hurt", "M.EAST", "TODAY", "CONFIRMED", "Reuters"),
-    (27, "Hakimi African award", "AFRICA", "TODAY", "CONFIRMED", "Reuters"),
-    (28, "Cape Town 122-bodies probe", "AFRICA", "UPDATE", "REPORTED", "BBC"),
-    (29, "Niger raids: 40-52+ dead (30 Nov-1 Dec)", "AFRICA", "UPDATE", "REPORTED", "Reuters"),
-    (30, "Senegal: TikTok cuts", "AFRICA", "TODAY", "CONFIRMED", "Reuters"),
-    (31, "NJ shooting: 3 dead", "N.AMERICA", "TODAY", "CONFIRMED", "BBC"),
-    (32, "El Nino: Amazon fires", "LAT.AMERICA", "TODAY", "REPORTED", "AP"),
-    (33, "UAE quits Sudan group", "M.EAST", "TODAY", "CONFIRMED", "AP"),
-    (34, "US clears Syria for aid (2 Dec)", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
-    (35, "Trump: $1.5tn 'no cut' (Wed US)", "N.AMERICA", "UPDATE", "CONFIRMED", "ANI"),
-    (36, "Buffett tributes (died 1 Dec)", "N.AMERICA", "UPDATE", "CONFIRMED", "Berkshire"),
-    (37, "Poland: NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
-    (38, "France poverty record", "EUROPE", "TODAY", "REPORTED", "AP"),
-    (39, "Rubio: war-spread warning", "EUROPE", "TODAY", "CONFIRMED", "BBC"),
-    (40, "Spain: right majority 184/350 (29 Nov)", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
-    (41, "Delhi air 282, very poor", "S.ASIA", "TODAY", "REPORTED", "weather.com"),
-    (42, "Sensex -490 by noon; RBI Fri", "S.ASIA", "TODAY", "CONFIRMED", "Hindu BL"),
-    (43, "Estonia border shut since 1 Dec", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
-    (44, "Korea exports pass $1tn (Jan-Nov)", "E.ASIA", "UPDATE", "CONFIRMED", "MOTIE"),
-    (45, "Thai acquittal upheld", "SE.ASIA", "TODAY", "CONFIRMED", "AP"),
-    (46, "Cambodia probes plea", "SE.ASIA", "TODAY", "CLAIM", "AP"),
-    (47, "GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
-    (48, "Queensland quake 5.3 off Mackay", "OCEANIA", "TODAY", "OFFICIAL", "Geoscience AU"),
+    (20, "Newcastle 2-1 Man Utd (late Wed)", "EUROPE", "UPDATE", "CONFIRMED", "BBC"),
+    (21, "US court split: rifles", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
+    (22, "Hasan execution set 1pm; appeal due", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
+    (23, "Paraguay charges ex-first-lady", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
+    (24, "Houthi debris hits Riyadh tower; 4 hurt", "M.EAST", "TODAY", "CONFIRMED", "Reuters"),
+    (25, "Cape Town 122-bodies probe", "AFRICA", "UPDATE", "REPORTED", "BBC"),
+    (26, "Niger raids: 40-52+ dead (30 Nov-1 Dec)", "AFRICA", "UPDATE", "REPORTED", "Reuters"),
+    (27, "Thai acquittal upheld", "SE.ASIA", "TODAY", "CONFIRMED", "AP"),
+    (28, "UAE quits Sudan group", "M.EAST", "TODAY", "CONFIRMED", "AP"),
+    (29, "US clears Syria for aid (2 Dec)", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
+    (30, "Buffett tributes (died 1 Dec)", "N.AMERICA", "UPDATE", "CONFIRMED", "Berkshire"),
+    (31, "Poland: NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
+    (32, "Rubio: war-spread warning", "EUROPE", "TODAY", "CONFIRMED", "BBC"),
+    (33, "Spain: right majority 184/350 (29 Nov)", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
+    (34, "Delhi air 282, very poor", "S.ASIA", "TODAY", "REPORTED", "weather.com"),
+    (35, "Sensex -490 by noon; RBI Fri", "S.ASIA", "TODAY", "CONFIRMED", "Hindu BL"),
+    (36, "Estonia border shut since 1 Dec", "EUROPE", "UPDATE", "CONFIRMED", "AP"),
+    (37, "Korea exports pass $1tn (Jan-Nov)", "E.ASIA", "UPDATE", "CONFIRMED", "MOTIE"),
+    (38, "GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
+    (39, "Queensland quake 5.3 off Mackay", "OCEANIA", "TODAY", "OFFICIAL", "Geoscience AU"),
 ]
 
 REGION_ORDER = ["EUROPE", "N.AMERICA", "M.EAST", "AFRICA", "S.ASIA",
@@ -180,9 +177,8 @@ STRIP = [
 ]
 
 DATE_CHECK = (
-    "Buffett died 1 Dec. Kyiv struck 2 Dec. UN report 1 Dec. Copernicus Nov data 2 Dec. "
-    "Boat 1 Dec. Niger raids 30 Nov-1 Dec. Out: MSF 27 Nov, Myanmar bus 29 Nov, "
-    "quakes 30 Nov. Ahead: RBI 4 Dec, Gambia vote 5 Dec."
+    "Buffett died 1 Dec. Kyiv struck 2 Dec. UN report 1 Dec. Boat 1 Dec. "
+    "Niger raids 30 Nov-1 Dec. Out: MSF 27 Nov. Ahead: RBI 4 Dec, Gambia vote 5 Dec."
 )
 
 
@@ -668,9 +664,11 @@ def draw_panel(img, draw, p, x, y, w, h, lead):
     # is reserved for the tag line and the two chips.
     draw.rectangle([x, y, x + w, y + h], fill=WHITE, outline=RULE, width=1)
     if lead:
+        # v6: taller scene (88px) + a WHY line, so each lead reads at a
+        # glance (S2 duel: v5 lost on hierarchy and legibility).
         draw.rectangle([x, y, x + w, y + 4], fill=RED)
-        draw_scene(draw, p["scene"], x + 6, y + 8, w - 12, 72)
-        ty = y + 84
+        draw_scene(draw, p["scene"], x + 6, y + 8, w - 12, 88)
+        ty = y + 100
         tag = f'{p["n"]} · {p["tag"]}'
         draw.text((x + 7, ty), tag, font=F_TAG, fill=RED)
         peg_w = tw(draw, p["peg"], F_SRC) + 10
@@ -683,18 +681,19 @@ def draw_panel(img, draw, p, x, y, w, h, lead):
         for line in wrap(draw, p["facts"], F_FACT_L, w - 14, 2):
             draw.text((x + 7, ty), line, font=F_FACT_L, fill=INK)
             ty += 15
+        draw.text((x + 7, ty + 1), "WHY: ", font=F_WHY, fill=RED)
+        why_x = x + 7 + tw(draw, "WHY: ", F_WHY)
+        for line in wrap(draw, p["why"], F_WHY, w - 14 - (why_x - x - 7), 1):
+            draw.text((why_x, ty + 1), line, font=F_WHY, fill=INK)
     else:
-        # Medium panel (89px, v4): scene strip doubled to 26px so each
-        # story reads from its picture at thumbnail size (judge
-        # criterion 3); strip clipped to its box so no motif can paint
-        # over the text below. Headlines and facts are kept to one
-        # line each (checked in the v4 build): tag y+30, headline
-        # y+42 (16pt, ink to ~y+60), facts y+62 (ink to ~y+74),
-        # source chip row at y+74..88. Facts ink clears the chip row.
-        strip = Image.new("RGB", (w - 10, 26), WHITE)
-        scene_strip(ImageDraw.Draw(strip), p["scene"], 0, 0, w - 10, 26)
+        # Medium panel (95px, v6): scene strip 32px, headline 17pt,
+        # one line each for headline and facts. Tag y+36, headline
+        # y+48 (ink to ~y+67), facts y+69 (ink to ~y+81), source
+        # chip row at y+80..94.
+        strip = Image.new("RGB", (w - 10, 32), WHITE)
+        scene_strip(ImageDraw.Draw(strip), p["scene"], 0, 0, w - 10, 32)
         img.paste(strip, (x + 5, y + 2))
-        ty = y + 30
+        ty = y + 36
         tag_text = p["tag"]
         for full, short in SHORT_REGION.items():
             tag_text = tag_text.replace(full, short)
@@ -702,11 +701,11 @@ def draw_panel(img, draw, p, x, y, w, h, lead):
         draw.text((x + 6, ty), tag, font=F_TAG_S, fill=RED)
         peg_w = tw(draw, p["peg"], F_SRC) + 10
         peg_chip(draw, x + w - 6 - peg_w, ty, p["peg"])
-        ty = y + 42
+        ty = y + 47
         for line in wrap(draw, p["head"], F_GRID_H, w - 12, 1):
             draw.text((x + 6, ty), line, font=F_GRID_H, fill=INK)
-            ty += 18
-        ty += 2
+            ty += 19
+        ty += 1
         for line in wrap(draw, p["facts"], F_FACT, w - 12, 1):
             draw.text((x + 6, ty), line, font=F_FACT, fill=INK)
     by = y + h - 15
@@ -731,30 +730,42 @@ def render():
     d.text((10, 84), "Kyiv counts its dead · Kim heads home · Delhi votes", font=F_SUB, fill=INK)
     d.line([8, 106, W - 8, 106], fill=RULE, width=2)
 
-    # Compact region + timeline strips: one line each.
-    parts = " · ".join(f"{r} {counts[r]}" for r in REGION_ORDER)
-    d.text((10, 110), parts, font=F_TAG, fill=INK)
-    d.text((10, 124), "Kyiv toll · Delhi vote · Game 8 14:00 · Huang 15:00 · Hasan 19:00 · Clipper 20:14 UTC",
-           font=F_SRC, fill=RED)
-    d.line([8, 138, W - 8, 138], fill=RULE, width=1)
+    # v6 stat band y 110-146: the day's six key numbers in one navy
+    # row under the masthead (was a dark box at the foot of v5).
+    d.rectangle([8, 110, W - 8, 146], fill=NAVY)
+    stat_w = (W - 16) // 6
+    for i, (big, sub) in enumerate(STRIP):
+        cx = 8 + i * stat_w + 8
+        d.text((cx, 114), big, font=F_STRIP_BIG, fill=WHITE)
+        d.text((cx, 134), sub, font=F_STRIP_SUB, fill=(210, 222, 238))
+        if i:
+            d.line([8 + i * stat_w, 114, 8 + i * stat_w, 142], fill=(70, 100, 140), width=1)
 
-    # Leads y 142-342: three large cards, rich scenes, 30pt headlines.
+    # Compact region + timeline strips: one line each.
+    parts = " · ".join(f"{r} {counts[r]}" for r in REGION_ORDER if counts[r] > 0)
+    d.text((10, 150), parts, font=F_TAG, fill=INK)
+    d.text((10, 163), "Kyiv toll · Delhi vote · Game 8 14:00 · Huang 15:00 · Hasan 19:00 · Clipper 20:14 UTC",
+           font=F_SRC, fill=RED)
+    d.line([8, 176, W - 8, 176], fill=RULE, width=1)
+
+    # Leads y 180-390: three large cards, 88px scenes, WHY lines.
     lead_w = (W - 16 - 12) // 3
     for i in range(3):
-        draw_panel(img, d, PANELS[i], 8 + i * (lead_w + 6), 142, lead_w, 200, True)
+        draw_panel(img, d, PANELS[i], 8 + i * (lead_w + 6), 180, lead_w, 210, True)
 
-    # Medium grid 4-15 y 346-619: 4 cols x 3 rows of 89px (v4 taller
-    # scenes; the map below gives up the height, not the text).
+    # Medium grid 4-15 y 394-685: 4 cols x 3 rows of 95px.
     gw = (W - 16 - 18) // 4
     for i, p in enumerate(PANELS[3:]):
         gx = 8 + (i % 4) * (gw + 6)
-        gy = 346 + (i // 4) * 92
-        draw_panel(img, d, p, gx, gy, gw, 89, False)
+        gy = 394 + (i // 4) * 98
+        draw_panel(img, d, p, gx, gy, gw, 95, False)
 
-    # Map + key numbers y 623-730.
-    d.rectangle([8, 623, 560, 730], fill=(214, 230, 240), outline=RULE, width=1)
-    d.text((14, 625), "WHERE IT HAPPENED — PINS 1-15", font=F_ZONE, fill=INK)
-    mx, my, mw, mh = 14, 637, 540, 86
+    # Map y 689-788: continents keep their v5 aspect (540 wide,
+    # centred) so the world does not stretch; the right side carries
+    # the pin legend.
+    d.rectangle([8, 689, W - 8, 788], fill=(214, 230, 240), outline=RULE, width=1)
+    d.text((14, 691), "WHERE IT HAPPENED — PINS 1-15", font=F_ZONE, fill=INK)
+    mx, my, mw, mh = 180, 704, 540, 78
     for poly in CONTINENTS:
         pts = [(mx + px * mw, my + py * mh) for px, py in poly]
         d.polygon(pts, fill=(196, 186, 158), outline=(140, 130, 102))
@@ -763,34 +774,32 @@ def render():
         d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=RED, outline=WHITE)
         s = str(n)
         d.text((cx - tw(d, s, F_PIN) / 2, cy - 5), s, font=F_PIN, fill=WHITE)
-    d.rectangle([568, 623, W - 8, 730], fill=NAVY)
-    d.text((576, 625), "KEY NUMBERS — SEE PANELS", font=F_ZONE, fill=WHITE)
-    col_w = (W - 8 - 568 - 16) // 2
-    for i, (big, sub) in enumerate(STRIP):
-        cx = 576 + (i % 2) * col_w
-        cy = 644 + (i // 2) * 28
-        d.text((cx, cy), big, font=F_STRIP_BIG, fill=WHITE)
-        d.text((cx + tw(d, big, F_STRIP_BIG) + 7, cy + 6), sub, font=F_STRIP_SUB, fill=(210, 222, 238))
+    d.text((748, 706), "PINS = PICTURED", font=F_ZONE, fill=INK)
+    d.text((748, 722), "STORIES 1-15", font=F_ZONE, fill=INK)
+    d.text((748, 742), "10 is global: the", font=F_FACT, fill=INK)
+    d.text((748, 756), "November record.", font=F_FACT, fill=INK)
+    d.text((14, 706), "39 stories,", font=F_FACT, fill=INK)
+    d.text((14, 720), "10 regions,", font=F_FACT, fill=INK)
+    d.text((14, 734), "15 scenes.", font=F_FACT, fill=INK)
 
-    # ALSO y 734-950: two wide columns, 11px type, airy rows.
-    d.text((10, 734), "ALSO — STORIES 16-48  (T = TODAY · U = UPDATE)", font=F_ZONE, fill=INK)
+    # ALSO y 792-958: two wide columns, 12px type, 13px rows (v6).
+    d.text((10, 792), "ALSO — STORIES 16-39  (T = TODAY · U = UPDATE)", font=F_ZONE, fill=INK)
     col_w2 = (W - 16 - 16) // 2
-    rows = 17
+    rows = 12
     for i, (n, head, region, peg, ch, src) in enumerate(ALSO):
         col, row = i // rows, i % rows
         x = 8 + col * (col_w2 + 16)
-        y = 747 + row * 12
+        y = 806 + row * 13
         peg_l = "T" if peg == "TODAY" else "U"
-        # Full chip word (v3's 4-letter cut read as clipped text).
         tag = f"{region} · {ch}"
         tag_w = tw(d, tag, F_ALSO_TAG)
         d.text((x, y), f"{n} {peg_l}  {head} — {src}", font=F_ALSO, fill=INK)
         d.text((x + col_w2 - tag_w, y + 1), tag, font=F_ALSO_TAG, fill=RED)
 
-    # DATE CHECK y 953-991.
-    d.rectangle([8, 953, W - 8, 991], outline=RED, width=1)
-    d.text((14, 955), "DATE CHECK — NOT 3 DECEMBER", font=F_ZONE, fill=RED)
-    dy = 970
+    # DATE CHECK y 962-992.
+    d.rectangle([8, 962, W - 8, 992], outline=RED, width=1)
+    d.text((14, 964), "DATE CHECK — NOT 3 DECEMBER", font=F_ZONE, fill=RED)
+    dy = 978
     for line in wrap(d, DATE_CHECK, F_DATECHECK, W - 28, 2):
         d.text((14, dy), line, font=F_DATECHECK, fill=INK)
         dy += 11
