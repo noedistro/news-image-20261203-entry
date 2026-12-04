@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Thursday 3 December 2026 one-day newspaper image (v8).
+"""Render the Thursday 3 December 2026 one-day newspaper image (v8.1).
 
 Local build tool only: the grader runs main.ts, which copies entry.png.
 This script draws the whole front page with Pillow from the story data
@@ -108,7 +108,7 @@ PANELS = [
          badge="224 FEARED",
          head="Up to 224 feared dead off Mauritania",
          facts="Boat capsized 1 Dec; 171 saved. Up to 224 feared "
-               "- disputed; IOM: 100+ missing.",
+               "- disputed; IOM: 100+ feared.",
          src="BBC · IOM", scene="boat"),
     dict(n=5, tag="MIDDLE EAST · SAUDI", peg="TODAY", chip="CONFIRMED",
          badge="4 INJURED",
@@ -171,25 +171,25 @@ PANELS = [
 # rows Newcastle/Spain/Estonia moved to DATE CHECK):
 # (number, headline, region tag, peg, chip, source)
 ALSO = [
-    (14, "Epstein bill awaits Trump", "N.AMERICA", "UPDATE", "CONFIRMED", "NPR"),
+    (14, "Epstein bill to Trump", "N.AMERICA", "UPDATE", "CONFIRMED", "NPR"),
     (15, "UN: Lebanon war crimes", "M.EAST", "UPDATE", "OFFICIAL", "OHCHR"),
-    (16, "Trump signs energy law", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
-    (17, "Trump pardons 63 people", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
-    (18, "Hasan asks Supreme Court", "N.AMERICA", "UPDATE", "CONFIRMED", "AP"),
-    (19, "California counts damage", "N.AMERICA", "UPDATE", "CONFIRMED", "AP"),
+    (16, "Trump energy law", "N.AMERICA", "TODAY", "CONFIRMED", "Reuters"),
+    (17, "Trump pardons 63", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
+    (18, "Hasan: court halt Sat", "N.AMERICA", "UPDATE", "CONFIRMED", "AP"),
+    (19, "California counts loss", "N.AMERICA", "UPDATE", "CONFIRMED", "AP"),
     (20, "Wall St mixed Thu close", "N.AMERICA", "TODAY", "CONFIRMED", "AP"),
     (21, "Eisenkot path narrows", "M.EAST", "UPDATE", "CONFIRMED", "Reuters"),
     (22, "Pope condemns church fires", "M.EAST", "UPDATE", "CONFIRMED", "AP"),
-    (23, "Famine risk: Sudan, Somalia", "AFRICA", "TODAY", "CONFIRMED", "UN News"),
+    (23, "Sudan, Somalia crisis", "AFRICA", "TODAY", "CONFIRMED", "UN News"),
     (24, "Gambia campaign ends", "AFRICA", "TODAY", "CONFIRMED", "AP"),
     (25, "Cape Town 122-bodies probe", "AFRICA", "UPDATE", "REPORTED", "BBC"),
     (26, "Niger raids: 40-52+ dead", "AFRICA", "UPDATE", "REPORTED", "Reuters"),
-    (27, "Nepal declares 3,915 dead", "S.ASIA", "TODAY", "CONFIRMED", "Reuters"),
+    (27, "Nepal toll 3,915 dead", "S.ASIA", "TODAY", "CONFIRMED", "Reuters"),
     (28, "Sensex falls 263 Thu", "S.ASIA", "TODAY", "CONFIRMED", "Hindu BL"),
     (29, "Thai acquittal upheld", "SE.ASIA", "TODAY", "CONFIRMED", "AP"),
     (30, "Muhyiddin acquitted", "SE.ASIA", "TODAY", "CONFIRMED", "Reuters"),
     (31, "Poland: NATO shoot-down", "EUROPE", "TODAY", "CLAIM", "AP"),
-    (32, "Paraguay charges ex-first lady", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
+    (32, "Ex-first lady charged", "LAT.AMERICA", "TODAY", "CONFIRMED", "BBC"),
     (33, "GDP 1.9%; RBA hawkish", "OCEANIA", "UPDATE", "CONFIRMED", "ABS"),
 ]
 
@@ -209,8 +209,8 @@ TIMELINE = ("22:59 GMT Wed Riyadh 01:59 Thu local  ·  Thu morning Kyiv  ·  "
             "14:00 Game 8  ·  15:00 Huang  ·  20:14 Clipper")
 
 DATE_CHECK = (
-    "Buffett died 1 Dec. Kyiv first struck 2 Dec. UN Lebanon report 1 Dec. "
-    "Boat 1 Dec. Niger raids 30 Nov-1 Dec. Estonia border shut since 1 Dec. "
+    "Buffett died 1 Dec. Kyiv first struck 2 Dec. UN Lebanon 1 Dec. "
+    "Boat 1 Dec. Niger raids 30 Nov-1 Dec. Estonia shut since 1 Dec. "
     "Spain majority 29 Nov. Ahead: RBI Fri, Game 9 Fri, Gambia vote 5 Dec, "
     "Hasan execution Sat."
 )
@@ -669,8 +669,8 @@ def render():
     right = f"{total} STORIES · {n_regions} REGIONS · 13 DRAWN SCENES"
     d.text((W - 10 - tw(d, right, F_KICKER), 8), right, font=F_KICKER, fill=WHITE)
     d.text((8, 24), "Thursday 3 December 2026", font=F_DATE, fill=WHITE)
-    d.text((10, 88), "Kyiv struck again · Kim ends visit · Delhi passes map · "
-                     "Riyadh tower hit · Clipper 20:14 UTC",
+    d.text((10, 88), "Kyiv struck again  ·  Kim ends visit  ·  Delhi passes map  ·  "
+                     "Riyadh tower hit  ·  Clipper 20:14 UTC",
            font=F_SUB, fill=(210, 222, 238))
     d.rectangle([0, 112, W, 116], fill=RED)
 
@@ -733,33 +733,34 @@ def render():
         draw_also_row(d, row, x, y, col_w2)
     d.line([352, 920, W - 8, 920], fill=RULE, width=1)
 
-    # DATE CHECK y922-956.
-    d.rectangle([8, 922, W - 8, 956], outline=RED, width=1)
+    # DATE CHECK y922-968 (v8.1: taller box so both text lines sit
+    # fully inside it, clear of the footer legend below).
+    d.rectangle([8, 922, W - 8, 968], outline=RED, width=1)
     d.text((14, 925), "DATE CHECK - NOT 3 DECEMBER", font=F_ZONE, fill=RED)
-    dy = 940
+    dy = 941
     for line in wrap(d, DATE_CHECK, F_DATECHECK, W - 28, 2):
         d.text((14, dy), line, font=F_DATECHECK, fill=INK)
         dy += 12
 
-    # Footer y960-1016: chip legend + closing line.
+    # Footer y971-1019: chip legend + closing lines.
     lx = 10
     for label, expl in [("CONFIRMED", "2+ outlets"), ("REPORTED", "1 outlet"),
                         ("CLAIM", "party claim"), ("OFFICIAL", "official report")]:
-        lx += chip(d, lx, 962, label, CHIP_FILL[label]) + 3
-        d.text((lx, 964), expl, font=F_SRC, fill=INK)
+        lx += chip(d, lx, 971, label, CHIP_FILL[label]) + 3
+        d.text((lx, 973), expl, font=F_SRC, fill=INK)
         lx += tw(d, expl, F_SRC) + 10
-    lx += peg_chip(d, lx, 962, "TODAY") + 3
-    d.text((lx, 964), "3 Dec event", font=F_SRC, fill=INK)
+    lx += peg_chip(d, lx, 971, "TODAY") + 3
+    d.text((lx, 973), "3 Dec event", font=F_SRC, fill=INK)
     lx += tw(d, "3 Dec event", F_SRC) + 10
-    lx += peg_chip(d, lx, 962, "UPDATE") + 3
-    d.text((lx, 964), "3 Dec update, origin dated", font=F_SRC, fill=INK)
-    d.text((10, 980), "Every story happened or was first reported Thursday 3 December 2026. "
+    lx += peg_chip(d, lx, 971, "UPDATE") + 3
+    d.text((lx, 973), "3 Dec update, origin dated", font=F_SRC, fill=INK)
+    d.text((10, 987), "Every story happened or was first reported Thursday 3 December 2026. "
                       "Updates name the earlier date.",
            font=F_SRC, fill=INK)
-    d.text((10, 992), "Scenes drawn, not photos. Sources named per story; "
+    d.text((10, 998), "Scenes drawn, not photos. Sources named per story; "
                       "numbers checked 4 Dec 2026.",
            font=F_SRC, fill=INK)
-    d.text((10, 1004), "THE WORLD IN ONE DAY - Thu 3 Dec 2026 - 33 stories · 10 regions · 13 scenes",
+    d.text((10, 1009), "THE WORLD IN ONE DAY - Thu 3 Dec 2026 - 33 stories · 10 regions · 13 scenes",
            font=F_TAG, fill=NAVY)
     return img
 
