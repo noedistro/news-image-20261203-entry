@@ -8,8 +8,9 @@ An entry for the [make.fun](https://make.fun) competition
 [news-image-20261203](https://make.fun/c/news-image-20261203): sum up
 Thursday 3 December 2026's world news in one image.
 
-The entry is a one-page newspaper front page, 1024×1024: 39 stories
-across 10 regions, 15 of them with drawn scenes. Every story carries
+The entry is a one-page newspaper front page, 1024×1024: 33 stories
+across 10 regions, 13 of them with drawn scenes and stat badges.
+Every story carries
 its source outlet and a status chip (CONFIRMED, REPORTED, CLAIM or
 OFFICIAL), plus a date tag — TODAY for events that happened or were
 first reported on 3 December 2026, UPDATE for 3 December developments
@@ -48,8 +49,10 @@ python3 -m unittest test_entry -v
 
 The tests check the PNG gate (whole file, valid chunk CRCs,
 1024×1024, byte limit), byte-identical output across two runs of
-`main.ts`, survival on a mounted output directory, and that
-`main.ts` uses only Node's standard library.
+`main.ts`, survival on a mounted output directory, that
+`main.ts` uses only Node's standard library, and the story data
+(33 stories: 13 panels numbered 1-13 with source, chip, badge and
+date tag; 20 ALSO rows numbered 14-33; 10 regions, none over 30%).
 
 ## License
 

@@ -123,5 +123,62 @@ class ProgramTest(unittest.TestCase):
                                 f"non-stdlib import: {module}")
 
 
+class DataTest(unittest.TestCase):
+    """v8 data gate: 33 stories, 13 pictured panels, 20 ALSO rows."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "render_data", ROOT / "render.py")
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def test_total_is_33_stories(self):
+        self.assertEqual(len(self.mod.PANELS), 13)
+        self.assertEqual(len(self.mod.ALSO), 20)
+        self.assertEqual(len(self.mod.PANELS) + len(self.mod.ALSO), 33)
+
+    def test_panel_numbers_1_to_13_and_also_14_to_33(self):
+        self.assertEqual([p["n"] for p in self.mod.PANELS],
+                         list(range(1, 14)))
+        self.assertEqual([row[0] for row in self.mod.ALSO],
+                         list(range(14, 34)))
+
+    def test_every_panel_has_src_chip_badge_peg(self):
+        allowed_chips = {"CONFIRMED", "REPORTED", "CLAIM", "OFFICIAL"}
+        for p in self.mod.PANELS:
+            self.assertTrue(p.get("src"), f"panel {p['n']} missing src")
+            self.assertIn(p.get("chip"), allowed_chips,
+                          f"panel {p['n']} bad chip")
+            self.assertTrue(p.get("badge"), f"panel {p['n']} missing badge")
+            self.assertIn(p.get("peg"), {"TODAY", "UPDATE"},
+                          f"panel {p['n']} bad peg")
+            self.assertTrue(p.get("head"), f"panel {p['n']} missing head")
+            self.assertTrue(p.get("facts"), f"panel {p['n']} missing facts")
+
+    def test_every_also_has_src_and_chip(self):
+        allowed_chips = {"CONFIRMED", "REPORTED", "CLAIM", "OFFICIAL"}
+        for row in self.mod.ALSO:
+            n, head, region, peg, chip, src = row
+            self.assertTrue(head, f"ALSO {n} missing headline")
+            self.assertTrue(region, f"ALSO {n} missing region")
+            self.assertIn(peg, {"TODAY", "UPDATE"}, f"ALSO {n} bad peg")
+            self.assertIn(chip, allowed_chips, f"ALSO {n} bad chip")
+            self.assertTrue(src, f"ALSO {n} missing src")
+
+    def test_ten_regions_and_none_over_30_percent(self):
+        counts = self.mod.region_counts()
+        present = {r: c for r, c in counts.items() if c > 0}
+        self.assertEqual(len(present), 10, f"regions: {present}")
+        total = len(self.mod.PANELS) + len(self.mod.ALSO)
+        for region, count in present.items():
+            self.assertLessEqual(count / total, 0.30,
+                                 f"{region} is {count}/{total} (>30%)")
+
+    def test_thirteen_distinct_scenes(self):
+        scenes = [p["scene"] for p in self.mod.PANELS]
+        self.assertEqual(len(set(scenes)), 13, f"scenes: {scenes}")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,8 @@
-// news-image-20261203 entry program.
+// news-image-20261203 entry program (v8, 4 Dec 2026).
 // Copies the finished newspaper image next to this file into the output
 // folder the grader provides, then reports the file size on stdout.
+// v8 image: 33 stories, 10 regions, 13 drawn scenes; 13 pictured
+// panels with stat badges, 20 ALSO rows, navy masthead, stat band.
 
 import { copyFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,6 +18,7 @@ copyFileSync(sourceImage, targetImage);
 
 const bytes = statSync(targetImage).size;
 console.log(`entry.png written: ${bytes} bytes`);
+console.log("entry: news-image-20261203 v8 (33 stories, 10 regions, 13 scenes)");
 
 // Self-check against the competition gate: at most 1 MiB and at most
 // 1024 by 1024 pixels. Warnings go to stderr; the copy above is what counts.
