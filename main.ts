@@ -1,11 +1,12 @@
-// news-image-20261203 entry program (v11, 4 Dec 2026).
+// news-image-20261203 entry program (v12, 4 Dec 2026).
 // Copies the finished newspaper image next to this file into the output
 // folder the grader provides, then reports the file size on stdout.
-// v11 image: 31 stories, 10 regions, 11 semantic scenes; a wide Kyiv
-// hero card, two compact horizontal-chart leads (November gauge,
-// Delhi 177-65 bars) with WHY lines, a Thursday-in-Numbers strip of
-// five sourced statistics, eight medium story cards, 20 ALSO rows in
-// TODAY and UPDATE blocks, numbered pin map, DATE CHECK bar.
+// v12 image: 31 stories, 10 regions, 9 panels; three heroes side by
+// side (Kyiv mall strike, November gauge, Delhi 177-65 bars) with
+// WHY lines, six medium cards with bright silhouettes and
+// unit-labelled badges, a one-row Thursday-in-Numbers strip of five
+// sourced statistics, 22 two-line ALSO entries in TODAY and UPDATE
+// blocks, numbered pin map, DATE CHECK bar.
 
 import { copyFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,7 +22,7 @@ copyFileSync(sourceImage, targetImage);
 
 const bytes = statSync(targetImage).size;
 console.log(`entry.png written: ${bytes} bytes`);
-console.log("entry: news-image-20261203 v11 (31 stories, 10 regions, 11 scenes)");
+console.log("entry: news-image-20261203 v12 (31 stories, 10 regions, 9 panels)");
 
 // Self-check against the competition gate: at most 1 MiB and at most
 // 1024 by 1024 pixels. Warnings go to stderr; the copy above is what counts.
