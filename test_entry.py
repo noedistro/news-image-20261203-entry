@@ -1,36 +1,35 @@
 #!/usr/bin/env python3
-"""Gate + data tests for the news-image-20261203 entry (v16).
+"""Gate + data tests for the news-image-20261203 entry (v17).
 
 Run: python3 -m unittest test_entry -v
 
-This suite encodes PLAN v16 section 6 as locked by Session B
-(section 10): T87-T90 are new, T62-T86 carry v16 numbers,
-and the legacy tests keep their principles. ImageGateTest /
-ProgramTest keep the program gate from RULES.txt: whole PNG
-with valid CRCs, byte and pixel limits, two byte-identical
-runs, a mounted output directory without EBUSY, no rmSync
-of the output dir, and a standard-library-only entrypoint.
+This suite encodes PLAN-V17 as locked by Session B: T91-T95
+are new, T61-T90 carry v17 numbers, and the legacy tests
+keep their principles. ImageGateTest / ProgramTest keep the
+program gate from RULES.txt: whole PNG with valid CRCs, byte
+and pixel limits, two byte-identical runs, a mounted output
+directory without EBUSY, no rmSync of the output dir, and a
+standard-library-only entrypoint.
 
-DataTestV16 encodes the v16 big-change redesign answering
-the v15 duel loss (margin 3 on readability and craft:
-cleaner layout, clearer graphics, better typography,
-superior visual hierarchy): the kicker block leaves the
-text stack and becomes a region-colour tab band at the
-foot of each scene (white 12px "REGION · PLACE"), text
-blocks per card drop 5 -> 4 with ink gaps >= 3px, the
-type floor rises to 11.5px (fact 14, source 12, hero
-headline 28, medium headline 22, date 41, WHY locked at
-13), scenes grow (hero 330x121, medium 245x72, wide
-160x60; stroke >= 6; silhouettes >= 220/150/120), the
-strip merges label and source into one 11.5px line in
-locked unequal cells, ALSO rows gain pitch 15.5 and INK
-sources, and the pin map inner grows to 250x100 with
-pins R9.5. The story data keeps v15's 31 stories and 10
-regions with every fact correction K-1..K-18 intact; the
-only text change drops "THU" from the strip label "TENTS
-FLOODED". Every printed number is allowlisted in
-NUMBER_SOURCES and the only sourced-but-unprinted key is
-850 (K-16).
+DataTestV17 encodes the v17 big-change redesign answering
+the v16 duel probe loss against top1 bang-milidik (margin
+3: cleaner visual cards, straightforward headline
+hierarchy, typography legibility without clutter): the
+saturated region tab bands are removed and replaced by a
+clean kicker line (region square + "REGION · PLACE" in the
+region colour, 13.5/13/12.5px), medium/wide borders soften
+to GREY, the three tiers separate firmly (headline
+31/24/20, fact 15.5/15/14, WHY locked at 13 by its
+measured width), scenes become pure pictures (hero
+330x88, medium 245x42, wide 160x72; stroke >= 6;
+silhouettes >= 220/150/120), the strip carries NUM 28.5
+over 12px labels with a 12px timeline, ALSO rows gain
+pitch 16, and the pin map inner grows to 250x104 with
+pins R10 at 12px. The story data keeps v16's 31 stories
+and 10 regions with every fact correction K-1..K-18
+intact and zero fact changes. Every printed number is
+allowlisted in NUMBER_SOURCES and the only
+sourced-but-unprinted key is 850 (K-16).
 """
 
 import hashlib
@@ -211,8 +210,8 @@ def extract_numbers(text):
             for tok in TOKEN_RE.findall(text)]
 
 
-class DataTestV16(unittest.TestCase):
-    """PLAN v16 T62-T90 + updated legacy tests: data, fits, pixels."""
+class DataTestV17(unittest.TestCase):
+    """PLAN-V17 T61-T95 + updated legacy tests: data, fits, pixels."""
 
     @classmethod
     def setUpClass(cls):
@@ -265,7 +264,8 @@ class DataTestV16(unittest.TestCase):
         return m.WIDE_TEXT_W
 
     def _scene_size(self, p):
-        """Full scene box including the region tab band."""
+        """Scene box: in v17 the scene is the picture alone
+        (the v16 tab band is gone; the kicker is text)."""
         m = self.mod
         tier = self._tier(p)
         if tier == "wide":
@@ -274,21 +274,15 @@ class DataTestV16(unittest.TestCase):
         return (self._card_w(p), h)
 
     def _pic_size(self, p):
-        """Picture layer box above the tab band (v16 section 4)."""
+        """Picture layer box (v17: identical to the scene box)."""
         m = self.mod
         tier = self._tier(p)
         if tier == "wide":
             return (getattr(m, "WIDE_SCENE_W", 160),
-                    getattr(m, "WIDE_PIC_H", 42))
-        h = {"hero": getattr(m, "HERO_PIC_H", 101),
-             "medium": getattr(m, "MED_PIC_H", 52)}[tier]
+                    getattr(m, "WIDE_PIC_H", 72))
+        h = {"hero": getattr(m, "HERO_PIC_H", 88),
+             "medium": getattr(m, "MED_PIC_H", 42)}[tier]
         return (self._card_w(p), h)
-
-    def _tab_h(self, p):
-        m = self.mod
-        if self._tier(p) == "wide":
-            return getattr(m, "WIDE_TAB_H", 18)
-        return getattr(m, "TAB_H", 20)
 
     def _card_box(self, p):
         m = self.mod
@@ -308,9 +302,16 @@ class DataTestV16(unittest.TestCase):
         sw, sh = self._scene_size(p)
         return (x, y, x + sw, y + sh)
 
-    def _tab_size(self, p):
+    def _kicker_size(self, p):
         m = self.mod
-        return getattr(m, "SIZE_TAB", 12)
+        return {"hero": getattr(m, "SIZE_KICKER_HERO", 13.5),
+                "medium": getattr(m, "SIZE_KICKER_MED", 13),
+                "wide": getattr(m, "SIZE_KICKER_WIDE", 12.5)}[self._tier(p)]
+
+    def _kicker_dy(self, p):
+        m = self.mod
+        return {"hero": m.HERO_KICKER_DY, "medium": m.MED_KICKER_DY,
+                "wide": m.WIDE_KICKER_DY}[self._tier(p)]
 
     def _src_ink_box(self, p, dy):
         """Union ink box of the segmented source row at draw y dy:
@@ -333,7 +334,10 @@ class DataTestV16(unittest.TestCase):
                 "wide": m.SIZE_WIDE_HEAD}[self._tier(p)]
 
     def _fact_size(self, p):
-        return getattr(self.mod, "SIZE_FACT", 14)
+        m = self.mod
+        return {"hero": getattr(m, "SIZE_FACT_HERO", 15.5),
+                "medium": getattr(m, "SIZE_FACT_MED", 15),
+                "wide": getattr(m, "SIZE_FACT_WIDE", 14)}[self._tier(p)]
 
     def _badge_size(self, p):
         return getattr(self.mod, "SIZE_BADGE_HERO", 19)
@@ -341,7 +345,7 @@ class DataTestV16(unittest.TestCase):
     def _src_size(self, p):
         return getattr(self.mod, "SIZE_SRC", 12)
 
-    # -- T61 tier widths (v15 numbers) ------------------------------------
+    # -- T61 tier widths (horizontal geometry kept from v16) -------------
     def test_t61_tier_widths_sum_1024(self):
         m = self.mod
         self.assertEqual(m.MARGIN, 10)
@@ -372,21 +376,20 @@ class DataTestV16(unittest.TestCase):
                                  self._text_w(p),
                                  f"panel {p['n']} text width")
 
-    # -- T62 scene minimums (v16 numbers) ----------------------------------
+    # -- T62 scene minimums (v17 numbers) ----------------------------------
     def test_t62_scene_minimums_and_floors(self):
         m = self.mod
         self.assertEqual((m.HERO_SCENE_H, m.MED_SCENE_H, m.WIDE_SCENE_H),
-                         (121, 72, 60))
+                         (88, 42, 72))
         self.assertEqual((getattr(m, "HERO_PIC_H", None),
                           getattr(m, "MED_PIC_H", None),
                           getattr(m, "WIDE_PIC_H", None)),
-                         (101, 52, 42))
+                         (88, 42, 72))
         self.assertEqual(getattr(m, "WIDE_SCENE_W", None), 160)
-        # PLAN v16 section 4 floors: non-band w >= 36/36/32,
-        # h >= 20/14/12; band terrain h >= 6; the Nepal
-        # composition bar h12 is the named chart exception
-        # (label+bar assembly h33); widest silhouette
-        # including bands >= 220/150/120; stroke >= 6.
+        # PLAN-V17 section 3 floors: non-band w >= 36/36/32,
+        # h >= 20/14/12 (the Nepal bar is h16 in v17, no
+        # exception needed); band terrain h >= 6; widest
+        # silhouette including bands >= 220/150/120; stroke >= 6.
         floors = {"hero": (3, 4, 220, 20, 36), "medium": (2, 3, 150, 14, 36),
                   "wide": (2, 3, 120, 12, 32)}
         for p in m.PANELS:
@@ -394,17 +397,17 @@ class DataTestV16(unittest.TestCase):
             sw, sh = self._scene_size(p)
             pw, ph = self._pic_size(p)
             if tier == "wide":
-                self.assertEqual((sw, sh), (160, 60),
+                self.assertEqual((sw, sh), (160, 72),
                                  f"panel {p['n']} wide scene box")
-                self.assertEqual((pw, ph), (160, 42),
+                self.assertEqual((pw, ph), (160, 72),
                                  f"panel {p['n']} wide picture box")
             else:
                 self.assertEqual(sw, self._card_w(p),
                                  f"panel {p['n']} scene full-bleed")
                 self.assertEqual(pw, self._card_w(p),
                                  f"panel {p['n']} picture full-bleed")
-            self.assertEqual(ph + self._tab_h(p), sh,
-                             f"panel {p['n']} picture + tab = scene")
+            self.assertEqual(ph, sh,
+                             f"panel {p['n']} scene is the picture (no tab)")
             spec = m.SCENE_SPECS[p["scene"]]
             lo, hi, widest_min, h_min, w_min = floors[tier]
             self.assertTrue(lo <= len(spec["elements"]) <= hi,
@@ -416,13 +419,9 @@ class DataTestV16(unittest.TestCase):
                 dx, dy, w, h = el["bbox"]
                 self.assertGreaterEqual(w, w_min,
                                         f"{p['scene']} {el['name']} w")
-                if el["name"] == "composition bar":
-                    self.assertEqual(h, 12,
-                                     "Nepal bar is the h12 chart exception")
-                else:
-                    self.assertGreaterEqual(
-                        h, 6 if el["band"] else h_min,
-                        f"{p['scene']} {el['name']} h")
+                self.assertGreaterEqual(
+                    h, 6 if el["band"] else h_min,
+                    f"{p['scene']} {el['name']} h")
                 self.assertGreaterEqual(el["stroke"], 6,
                                         f"{p['scene']} {el['name']} stroke")
                 widest = max(widest, w)
@@ -451,49 +450,54 @@ class DataTestV16(unittest.TestCase):
         self.assertIn("render_scene_layer", src)
         self.assertIn("SCENE_SPECS", src.split("def draw_scene")[1])
 
-    # -- T63 type sizes (v16 numbers) ---------------------------------------
-    def test_t63_type_sizes_exact_v16(self):
+    # -- T63 type sizes (v17 numbers) ---------------------------------------
+    def test_t63_type_sizes_exact_v17(self):
         m = self.mod
         want = {
-            "SIZE_DATE": 41, "SIZE_SUBLINE": 13,
-            "SIZE_MASTHEAD_BADGE": 12, "SIZE_NUM": 28,
-            "SIZE_STRIP_TITLE": 11.5, "SIZE_STAT_LABEL": 11.5,
-            "SIZE_TAB": 12,
-            "SIZE_HERO_HEAD": 28, "SIZE_PANEL_HEAD": 22,
-            "SIZE_WIDE_HEAD": 21,
-            "SIZE_FACT": 14, "SIZE_WHY": 13,
-            "SIZE_BADGE_HERO": 19, "SIZE_SRC": 12,
-            "SIZE_ALSO_HEADER": 13, "SIZE_ALSO": 13,
-            "SIZE_ALSO_NOTE": 11.5,
-            "SIZE_TIMELINE": 11.5, "SIZE_DATECHECK": 12.5,
+            "SIZE_DATE": 42, "SIZE_SUBLINE": 13.5,
+            "SIZE_MASTHEAD_BADGE": 12.5, "SIZE_NUM": 28.5,
+            "SIZE_STRIP_TITLE": 12, "SIZE_STAT_LABEL": 12,
+            "SIZE_KICKER_HERO": 13.5, "SIZE_KICKER_MED": 13,
+            "SIZE_KICKER_WIDE": 12.5,
+            "SIZE_HERO_HEAD": 31, "SIZE_PANEL_HEAD": 24,
+            "SIZE_WIDE_HEAD": 20,
+            "SIZE_FACT_HERO": 15.5, "SIZE_FACT_MED": 15,
+            "SIZE_FACT_WIDE": 14, "SIZE_WHY": 13,
+            "SIZE_BADGE_HERO": 19, "SIZE_SRC": 12.5,
+            "SIZE_ALSO_HEADER": 13.5, "SIZE_ALSO": 13,
+            "SIZE_ALSO_NOTE": 12,
+            "SIZE_TIMELINE": 12, "SIZE_DATECHECK": 13,
             "SIZE_LEGEND": 12.5,
-            "SIZE_PIN": 11.5, "SIZE_MAP_TITLE": 13,
-            "SIZE_MAP_NOTE": 11.5,
+            "SIZE_PIN": 12, "SIZE_MAP_TITLE": 13.5,
+            "SIZE_MAP_NOTE": 12,
             "SIZE_CHART_LABEL": 12.5,
             "SIZE_CHART_VALUE_GAUGE": 30, "SIZE_CHART_VALUE_BAR": 22,
+            "SIZE_NEPAL_LABEL": 17,
             "SIZE_SCENE_LABEL": 12.5,
             "SIZE_NUMERAL_HERO": 16, "SIZE_NUMERAL_MED": 14,
         }
         for name, size in want.items():
             self.assertEqual(getattr(m, name, None), size, name)
-        self.assertFalse(hasattr(m, "SIZE_KICKER"),
-                         "kicker size removed in v16 (tab replaces it)")
-        self.assertGreaterEqual(m.SIZE_HERO_HEAD, 28)
-        self.assertGreaterEqual(m.SIZE_PANEL_HEAD, 22)
-        self.assertGreaterEqual(m.SIZE_FACT, 14)
+        self.assertFalse(hasattr(m, "SIZE_TAB"),
+                         "tab size removed in v17 (kicker replaces it)")
+        self.assertFalse(hasattr(m, "SIZE_FACT"),
+                         "single fact size split per tier in v17")
+        self.assertGreaterEqual(m.SIZE_HERO_HEAD, 31)
+        self.assertGreaterEqual(m.SIZE_PANEL_HEAD, 24)
+        self.assertGreaterEqual(m.SIZE_FACT_HERO, 15.5)
         self.assertGreaterEqual(getattr(m, "SIZE_ALSO", 0), 13)
 
-    # -- T64 vertical zones (v16 numbers) -----------------------------------
+    # -- T64 vertical zones (v17 numbers) -----------------------------------
     def test_t64_zones_sum_1024_and_chrome_ink(self):
         m = self.mod
-        total = (58 + 4 + 58 + 4 + 251 + 5 + 173 + 5 + 173 + 5
-                 + 60 + 4 + 158 + 4 + 62)
+        total = (58 + 4 + 58 + 4 + 244 + 5 + 168 + 5 + 168 + 5
+                 + 72 + 5 + 162 + 4 + 62)
         self.assertEqual(total, 1024)
         self.assertEqual((m.MASTHEAD_H, m.STRIP_Y, m.STRIP_H), (58, 62, 58))
-        self.assertEqual((m.HERO_Y, m.HERO_H), (124, 251))
-        self.assertEqual((m.MED1_Y, m.MED2_Y, m.MED_H), (380, 558, 173))
-        self.assertEqual((m.WIDE_Y, m.WIDE_H), (736, 60))
-        self.assertEqual((m.MAP_Y, m.MAP_H), (800, 158))
+        self.assertEqual((m.HERO_Y, m.HERO_H), (124, 244))
+        self.assertEqual((m.MED1_Y, m.MED2_Y, m.MED_H), (373, 546, 168))
+        self.assertEqual((m.WIDE_Y, m.WIDE_H), (719, 72))
+        self.assertEqual((m.MAP_Y, m.MAP_H), (796, 162))
         self.assertEqual((m.BOTTOM_Y, m.BOTTOM_H), (962, 62))
         self.assertEqual(m.BOTTOM_TEXT_X, 22)
         self.assertEqual(m.BOTTOM_TEXT_W, 980)
@@ -501,35 +505,35 @@ class DataTestV16(unittest.TestCase):
                          "tier bands removed in v15")
         self.assertFalse(hasattr(m, "STAT_SRC_DY"),
                          "strip source merged into the label line in v16")
-        # Masthead ink: date 2..39, subline 44..57, rule at 59.
-        self.assertEqual((m.DATE_DY, m.SUBLINE_DY), (-12, 40))
+        # Masthead ink: date 2..39, subline 43..57, rule at 59.
+        self.assertEqual((m.DATE_DY, m.SUBLINE_DY), (-13, 39))
         dbox = self._ink((10, m.DATE_DY), m.DATE_TEXT,
                          self._font(m.SERIF_B, m.SIZE_DATE))
         sbox = self._ink((10, m.SUBLINE_DY), m.SUBLINE,
                          self._font(m.SANS_SB, m.SIZE_SUBLINE))
         self.assertEqual((dbox[1], dbox[3]), (2, 39),
-                         "serif41 date ink 2..39")
+                         "serif42 date ink 2..39")
         self.assertLess(dbox[2], 880)
         self.assertGreaterEqual(sbox[1] - dbox[3], 2)
         self.assertLessEqual(sbox[3], 57)
         self.assertEqual(m.MASTHEAD_RULE_Y, 59)
         self.assertGreaterEqual(m.MASTHEAD_RULE_Y - sbox[3], 2)
         self.assertEqual(tuple(getattr(m, "BADGE_LINE_DYS", ())),
-                         (8, 24))
-        # Strip ink: NUM 1..26, label line 30..41, timeline 44..57.
+                         (7, 23))
+        # Strip ink: NUM 2..27, label line 30..39, timeline 42..55.
         self.assertEqual((m.STRIP_TITLE_DYS, m.STAT_NUM_DY,
                           getattr(m, "STAT_LABEL_DY", None),
                           m.TIMELINE_DY),
-                         ((4, 20), -8, 26, 41))
+                         ((3, 18), -8, 26, 39))
         tbox = self._ink((0, m.TIMELINE_DY), m.TIMELINE,
                          self._font(m.SANS_SB, m.SIZE_TIMELINE))
-        self.assertLessEqual(tbox[3], 57)
+        self.assertLessEqual(tbox[3], 55)
         nbox = self._ink((0, m.STAT_NUM_DY), "20,000+",
                          self._font(m.SANS_B, m.SIZE_NUM))
         lbox = self._ink((0, m.STAT_LABEL_DY), "DELHI VOTE · BUSINESSLINE",
                          self._font(m.SANS_SB, m.SIZE_STAT_LABEL))
         self.assertGreaterEqual(nbox[1], 1)
-        self.assertLessEqual(nbox[3], 26)
+        self.assertLessEqual(nbox[3], 27)
         self.assertGreaterEqual(lbox[1] - nbox[3], 2)
         self.assertGreaterEqual(tbox[1] - lbox[3], 2)
         # Bottom ink: 4 lines, gaps >= 2, last ink ends at 61.
@@ -552,47 +556,47 @@ class DataTestV16(unittest.TestCase):
                                     f"bottom ink gap {a} -> {b}")
         self.assertLessEqual(bottom_boxes[-1][3], 61)
         self.assertLessEqual(bottom_boxes[-1][3], m.BOTTOM_H - 1)
-        # Map and ALSO chrome offsets (PLAN 10.3).
+        # Map and ALSO chrome offsets (PLAN-V17 section 1.4).
         self.assertEqual((m.MAP_TITLE_DY, getattr(m, "MAP_INNER_DY", None),
                           m.MAP_NOTE_DY, m.MAP_BADGE_CY_DY,
                           m.MAP_BADGE_TEXT_DY),
-                         (-2, 18, 119, 145, 136))
+                         (-2, 16, 122, 148, 139))
         self.assertEqual((m.ALSO_HEADER_DY, m.ALSO_NOTE_DY), (-2, -2))
 
-    # -- T65 ink stacks (v16 numbers) -----------------------------------------
+    # -- T65 ink stacks (v17 numbers) -----------------------------------------
     def test_t65_ink_stacks_locked_offsets(self):
         m = self.mod
         self.assertEqual(
             (m.HERO_SCENE_H, getattr(m, "HERO_PIC_H", None),
-             getattr(m, "TAB_H", None), m.HERO_HEAD_DY,
+             getattr(m, "HERO_KICKER_DY", None), m.HERO_HEAD_DY,
              m.HERO_HEAD_STEP, m.HERO_FACT_DY, m.HERO_FACT_STEP,
              m.HERO_WHY_DY, getattr(m, "HERO_SRC_DY", None)),
-            (121, 101, 20, 116, 32, 183, 17, 217, 234))
+            (88, 88, 87, 100, 33, 172, 19, 211, 227))
         self.assertEqual(
             (m.MED_SCENE_H, getattr(m, "MED_PIC_H", None),
+             getattr(m, "MED_KICKER_DY", None),
              m.MED_HEAD_DY, m.MED_HEAD_STEP, m.MED_FACT_DY,
              m.MED_FACT_STEP, getattr(m, "MED_SRC_DY", None)),
-            (72, 52, 68, 25, 121, 17, 155))
+            (42, 42, 43, 55, 27, 111, 18, 148))
         self.assertEqual(
             (getattr(m, "WIDE_SCENE_W", None), m.WIDE_SCENE_H,
              getattr(m, "WIDE_PIC_H", None),
-             getattr(m, "WIDE_TAB_H", None),
+             getattr(m, "WIDE_KICKER_DY", None),
              getattr(m, "WIDE_TEXT_DX", None), m.WIDE_HEAD_DY,
              m.WIDE_FACT_DY, getattr(m, "WIDE_SRC_DY", None)),
-            (160, 60, 42, 18, 170, -4, 23, 39))
+            (160, 72, 72, -2, 170, 10, 36, 53))
         self.assertEqual(m.FACT_1LINE_OFFSETS,
                          {"hero": 8, "medium": 8, "wide": 0})
-        self.assertEqual(getattr(m, "TAB_DY_OFFSET", None), 1)
-        for gone in ("HERO_KICKER_DY", "MED_KICKER_DY", "WIDE_KICKER_DY"):
-            self.assertFalse(hasattr(m, gone), f"{gone} removed in v16")
+        for gone in ("TAB_H", "WIDE_TAB_H", "TAB_DY_OFFSET"):
+            self.assertFalse(hasattr(m, gone), f"{gone} removed in v17")
         min_text = {"hero": 310, "medium": 225, "wide": 317}
-        src_ink_max = {"hero": 247, "medium": 168, "wide": 52}
-        gap_floor = {"hero": 3, "medium": 3, "wide": 2}
+        src_ink_max = {"hero": 242, "medium": 166, "wide": 70}
         for p in m.PANELS:
             tier = self._tier(p)
             tw = min_text[tier]
             fh = self._font(m.SERIF_B, self._head_size(p))
             ff = self._font(m.SANS_SB, self._fact_size(p))
+            fk = self._font(m.SANS_B, self._kicker_size(p))
             head_max = 1 if tier == "wide" else 2
             fact_max = 1 if tier == "wide" else 2
             head_lines = m.wrap_strict(self.draw, p["head"], fh, tw,
@@ -607,12 +611,12 @@ class DataTestV16(unittest.TestCase):
                 self.assertEqual(len(fact_lines), 2, f"hero {p['n']} fact")
             else:
                 self.assertEqual(len(head_lines), 2, f"med {p['n']} head")
-                want_fact = 1 if p["n"] == 10 else 2
-                self.assertEqual(len(fact_lines), want_fact,
-                                 f"med {p['n']} fact")
-            # Ink stack with locked offsets (1-line facts centred).
-            # The scene block includes the tab band; there is no
-            # kicker block in v16.
+                self.assertEqual(len(fact_lines), 2,
+                                 f"med {p['n']} fact (2 lines at 15px)")
+            # Ink stack with locked offsets: scene, kicker,
+            # headline, fact, WHY (heroes), source. Block gaps
+            # >= 3px; headline inter-line gap >= 2px (hero 31px
+            # ink h31 on pitch 33 is exactly 2 by design).
             if tier == "hero":
                 h_dy, h_step = m.HERO_HEAD_DY, m.HERO_HEAD_STEP
                 f_dy, f_step, src_y = (m.HERO_FACT_DY, m.HERO_FACT_STEP,
@@ -627,36 +631,49 @@ class DataTestV16(unittest.TestCase):
                 h_dy, h_step = m.WIDE_HEAD_DY, 0
                 f_dy, f_step, src_y = m.WIDE_FACT_DY, 0, m.WIDE_SRC_DY
                 scene_h, card_h = m.WIDE_SCENE_H, m.WIDE_H
-            boxes = []
+            blocks = []
             if tier != "wide":
-                boxes.append((0, 0, 0, scene_h))
-            for i, line in enumerate(head_lines):
-                boxes.append(self._ink((0, h_dy + i * h_step), line, fh))
+                blocks.append((0, 0, 0, scene_h))
+            kbox = self._ink((0, self._kicker_dy(p)), m.kicker_text(p), fk)
+            blocks.append((0, kbox[1], 0, kbox[3]))
+            head_boxes = [self._ink((0, h_dy + i * h_step), line, fh)
+                          for i, line in enumerate(head_lines)]
+            if len(head_boxes) == 2:
+                self.assertGreaterEqual(
+                    head_boxes[1][1] - head_boxes[0][3], 2,
+                    f"panel {p['n']} headline inter-line gap")
+            blocks.append((0, head_boxes[0][1], 0, head_boxes[-1][3]))
             f_off = (m.FACT_1LINE_OFFSETS[tier]
                      if len(fact_lines) == 1 else 0)
-            for i, line in enumerate(fact_lines):
-                boxes.append(self._ink((0, f_dy + f_off + i * f_step),
-                                       line, ff))
+            fact_boxes = [self._ink((0, f_dy + f_off + i * f_step),
+                                    line, ff)
+                          for i, line in enumerate(fact_lines)]
+            if len(fact_boxes) == 2:
+                self.assertGreaterEqual(
+                    fact_boxes[1][1] - fact_boxes[0][3], 2,
+                    f"panel {p['n']} fact inter-line gap")
+            blocks.append((0, fact_boxes[0][1], 0, fact_boxes[-1][3]))
             if p["why"]:
                 fwhy = self._font(m.SANS_SB, m.SIZE_WHY)
                 fwhyb = self._font(m.SANS_B, m.SIZE_WHY)
                 why_w = (m.text_w(self.draw, "WHY ", fwhyb)
                          + m.text_w(self.draw, p["why"], fwhy))
                 self.assertLessEqual(why_w, 304, f"WHY {p['n']} width")
-                boxes.append(self._ink((0, m.HERO_WHY_DY),
-                                       "WHY " + p["why"], fwhy))
+                wbox = self._ink((0, m.HERO_WHY_DY),
+                                 "WHY " + p["why"], fwhy)
+                blocks.append((0, wbox[1], 0, wbox[3]))
             s_top, s_bot = self._src_ink_box(p, src_y)
-            boxes.append((0, s_top, 0, s_bot))
+            blocks.append((0, s_top, 0, s_bot))
             if tier == "wide":
-                self.assertGreaterEqual(boxes[0][1], 2,
+                self.assertGreaterEqual(blocks[0][1], 2,
                                         f"panel {p['n']} top margin")
-            for a, b in zip(boxes, boxes[1:]):
+            for a, b in zip(blocks, blocks[1:]):
                 self.assertGreaterEqual(
-                    b[1] - a[3], gap_floor[tier],
-                    f"panel {p['n']} ink gap {a} -> {b}")
-            self.assertLessEqual(boxes[-1][3], src_ink_max[tier],
+                    b[1] - a[3], 3,
+                    f"panel {p['n']} block gap {a} -> {b}")
+            self.assertLessEqual(blocks[-1][3], src_ink_max[tier],
                                  f"panel {p['n']} source past card foot")
-            self.assertLessEqual(boxes[-1][3], card_h - 2,
+            self.assertLessEqual(blocks[-1][3], card_h - 2,
                                  f"panel {p['n']} source ink edge")
 
     # -- T66 pins -----------------------------------------------------------------
@@ -675,9 +692,9 @@ class DataTestV16(unittest.TestCase):
             self.assertEqual(m.PINS[n][:2], frac, f"pin {n} fraction")
             self.assertEqual(m.PINS[n][2], "geo", f"pin {n} kind")
         self.assertEqual(m.PINS[2][2], "badge")
-        self.assertEqual(m.PIN_R, 9.5)
-        self.assertEqual((m.MAP_INNER_W, m.MAP_INNER_H), (250, 100))
-        self.assertEqual((m.MAP_INNER_DX, m.MAP_INNER_DY), (14, 18))
+        self.assertEqual(m.PIN_R, 10)
+        self.assertEqual((m.MAP_INNER_W, m.MAP_INNER_H), (250, 104))
+        self.assertEqual((m.MAP_INNER_DX, m.MAP_INNER_DY), (14, 16))
         geo = {n: (fx * m.MAP_INNER_W, fy * m.MAP_INNER_H)
                for n, (fx, fy, kind) in m.PINS.items() if kind == "geo"}
         self.assertEqual(len(geo), 12)
@@ -691,13 +708,13 @@ class DataTestV16(unittest.TestCase):
                 min_dist = min(min_dist, dist)
                 self.assertGreaterEqual(
                     dist, 21, f"pins {a}-{b} only {dist:.2f}px apart")
-        self.assertAlmostEqual(min_dist, 21.47, delta=0.6)
+        self.assertAlmostEqual(min_dist, 21.66, delta=0.6)
         min_edge = 1e9
         for n, (cx, cy) in geo.items():
             edge = min(cx, cy, m.MAP_INNER_W - cx, m.MAP_INNER_H - cy)
             min_edge = min(min_edge, edge)
             self.assertGreaterEqual(edge, 11.5, f"pin {n} edge")
-        self.assertAlmostEqual(min_edge, 15.0, delta=0.6)
+        self.assertAlmostEqual(min_edge, 15.6, delta=0.6)
         fpin = self._font(m.SANS_B, m.SIZE_PIN)
         box = self._ink((0, 0), "13", fpin)
         self.assertLessEqual(box[2] - box[0], 17, "pin 13 width in disc")
@@ -706,7 +723,7 @@ class DataTestV16(unittest.TestCase):
         self.assertIn("8 = Clipper", m.MAP_NOTE1)
         self.assertEqual((m.MAP_TITLE_DY, m.MAP_NOTE_DY,
                           m.MAP_BADGE_CY_DY, m.MAP_BADGE_TEXT_DY),
-                         (-2, 119, 145, 136))
+                         (-2, 122, 148, 139))
         fmap = self._font(m.SANS_SB, m.SIZE_MAP_NOTE)
         self.assertLessEqual(m.text_w(self.draw, m.MAP_NOTE1, fmap), 250)
         self.assertLessEqual(40 + m.text_w(self.draw, m.MAP_BADGE_TEXT,
@@ -722,18 +739,18 @@ class DataTestV16(unittest.TestCase):
                 if el["name"] == "car on the road"][0]
         self.assertEqual(cars["color"], m.CREAM)
         self.assertNotEqual(cars["color"], m.DARK)
-        self.assertEqual(cars["bbox"], (44, 79, 96, 20))
+        self.assertEqual(cars["bbox"], (44, 66, 96, 20))
         road = [el for el in spec["elements"]
                 if el["name"] == "road band"][0]
         self.assertEqual(road["color"], m.SHADE)
         self.assertTrue(road["band"])
-        self.assertEqual(road["bbox"], (0, 76, 330, 23))
+        self.assertEqual(road["bbox"], (0, 63, 330, 23))
         self.assertEqual(spec["texts"], [],
                          "OASIS MALL label removed in v15")
-        layer = m.render_scene_layer("kyiv-hero", 330, 101)
-        self.assertEqual(layer.getpixel((60, 90)), m.CREAM,
+        layer = m.render_scene_layer("kyiv-hero", 330, 88)
+        self.assertEqual(layer.getpixel((60, 80)), m.CREAM,
                          "car body must read bright at 300px")
-        self.assertEqual(layer.getpixel((320, 95)), m.SHADE,
+        self.assertEqual(layer.getpixel((320, 80)), m.SHADE,
                          "road must be SHADE, not DARK")
         src = (ROOT / "render.py").read_text()
         kyiv_fn = src.split('key == "kyiv-hero"')[1].split("elif")[0]
@@ -746,25 +763,25 @@ class DataTestV16(unittest.TestCase):
         chart = m.DELHI_CHART
         self.assertEqual(chart["values"], (177, 65))
         self.assertEqual((chart["plot_x"], chart["plot_w"],
-                          chart["bar_h"]), (108, 220, 31))
+                          chart["bar_h"]), (108, 220, 24))
         self.assertEqual(m.bar_w(177, 177, 220), 220)
         self.assertEqual(m.bar_w(65, 177, 220), 81)
-        self.assertEqual((chart["bar177_y"], chart["bar65_y"]), (34, 68))
-        layer = m.render_scene_layer("delhi-bars", 330, 101)
-        x0, total = 220, 110 * 101
+        self.assertEqual((chart["bar177_y"], chart["bar65_y"]), (34, 62))
+        layer = m.render_scene_layer("delhi-bars", 330, 88)
+        x0, total = 220, 110 * 88
         filled = 0
-        for y in range(101):
+        for y in range(88):
             for x in range(x0, 330):
                 if layer.getpixel((x, y)) != m.MAPBG:
                     filled += 1
         self.assertGreaterEqual(filled / total, 0.21,
                                 f"Delhi right third {filled}/{total}")
-        self.assertAlmostEqual(filled / total, 0.301, delta=0.05,
-                               msg="Delhi right-third coverage 30.1%")
+        self.assertAlmostEqual(filled / total, 0.268, delta=0.05,
+                               msg="Delhi right-third coverage 26.8%")
         spec = m.SCENE_SPECS["delhi-bars"]
         self.assertEqual(spec["pill_rect"], (240, 6, 84, 26))
 
-    # -- T69 ALSO one-line (v15 numbers) -------------------------------------------------
+    # -- T69 ALSO one-line (v17 pitch 16) -------------------------------------------------
     def _also_row_width(self, r):
         m = self.mod
         flead = self._font(m.SANS_B, getattr(m, "SIZE_ALSO", 13))
@@ -781,7 +798,7 @@ class DataTestV16(unittest.TestCase):
     def test_t69_also_one_line_rows_fit(self):
         m = self.mod
         self.assertEqual(len(m.ALSO), 18)
-        dys = (16, 31.5, 47, 62.5, 78, 93.5, 109, 124.5, 140)
+        dys = (15, 31, 47, 63, 79, 95, 111, 127, 143)
         self.assertEqual(tuple(map(tuple, getattr(m, "ALSO_COL_DYS", ()))),
                          (dys, dys))
         self.assertEqual(m.ALSO_HEADER_DY, -2)
@@ -803,7 +820,7 @@ class DataTestV16(unittest.TestCase):
             for a, b in zip(boxes, boxes[1:]):
                 self.assertGreaterEqual(b[1] - a[3], 2.5,
                                         f"ALSO col{col} ink gap")
-            self.assertLessEqual(boxes[-1][3], 157,
+            self.assertLessEqual(boxes[-1][3], 161,
                                  f"ALSO col{col} last ink")
         fh = self._font(m.SANS_B, m.SIZE_ALSO_HEADER)
         self.assertLessEqual(m.text_w(self.draw, m.ALSO_HEADER, fh), 341)
@@ -851,51 +868,45 @@ class DataTestV16(unittest.TestCase):
             1: (236, 6, 88, 26), 2: (247, 6, 77, 26), 3: (240, 6, 84, 26),
         }
         self.assertEqual(getattr(m, "BADGE_PILL_H", None), 26)
-        # Locked picture bboxes, PLAN section 10.4.
+        # Locked picture bboxes, PLAN-V17 section 3.
         want_bbox = {
-            "kyiv-hero": {"mall facade + navy roof band": (20, 40, 260, 38),
-                          "roof burst": (168, 34, 64, 36),
-                          "car on the road": (44, 79, 96, 20),
-                          "road band": (0, 76, 330, 23)},
+            "kyiv-hero": {"mall facade + navy roof band": (40, 34, 240, 31),
+                          "roof burst": (168, 21, 64, 36),
+                          "car on the road": (44, 66, 96, 20),
+                          "road band": (0, 63, 330, 23)},
             "climate-gauge": {"value text": (44, 2, 109, 33),
-                              "gauge assembly": (14, 48, 272, 40),
+                              "gauge assembly": (14, 48, 272, 38),
                               "sun with teal ring": (290, 50, 36, 36)},
-            "delhi-bars": {"flag": (58, 24, 40, 20),
-                           "parliament dome building": (14, 40, 92, 59),
-                           "bar 177": (108, 34, 220, 31),
-                           "bar 65": (108, 68, 81, 31)},
-            "kim-train": {"train with red stripe": (36, 14, 194, 30),
-                          "rail band": (0, 44, 245, 6)},
+            "delhi-bars": {"flag": (58, 22, 40, 20),
+                           "parliament dome building": (14, 38, 92, 48),
+                           "bar 177": (108, 34, 220, 24),
+                           "bar 65": (108, 62, 81, 24)},
+            "kim-train": {"train with red stripe": (36, 10, 194, 30),
+                          "rail band": (0, 34, 245, 6)},
             "nepal-flood": {"house with region roof": (36, 0, 48, 14),
-                            "hill": (96, 0, 128, 14),
-                            "composition bar": (14, 38, 218, 12)},
-            "riyadh-tower": {"skyline band": (0, 26, 245, 24),
-                             "tower": (100, 8, 52, 32),
-                             "burst": (36, 12, 52, 28)},
-            # Senate w150: PLAN 10.4 says 144, but the locked
-            # medium silhouette floor >= 150 (sections 1/4)
-            # cannot be met at 144; 6px deviation reported.
-            "huang-chip": {"senate building": (36, 16, 150, 34),
-                           "chip": (192, 14, 44, 36)},
-            "clipper-earth": {"orbit arc": (36, 8, 188, 42),
-                              "earth disc": (36, 12, 56, 36),
-                              "spacecraft": (116, 16, 104, 30)},
-            # Rain h14: PLAN 10.4 says 12, but the locked
-            # medium floor h >= 14 cannot be met at 12;
-            # 2px deviation reported.
-            "gaza-tents": {"rain": (40, 4, 120, 14),
-                           "tent row with brown doors": (36, 18, 182, 26),
-                           "water band": (0, 44, 245, 6)},
-            "seoul-court": {"flag": (104, 4, 36, 16),
-                            "courthouse": (36, 20, 166, 30)},
-            "haiti-ship": {"ship": (36, 18, 158, 26),
-                           "shore headquarters": (200, 14, 40, 30),
-                           "wave band": (0, 44, 245, 6)},
-            "ecs-patrol": {"patrol ship": (36, 6, 120, 34),
-                           "sea band": (0, 34, 160, 6)},
-            "mauritania-boat": {"boat and sail": (36, 4, 120, 36),
-                                "shore": (124, 28, 36, 12),
-                                "sea band": (0, 34, 160, 6)},
+                            "hill": (120, 0, 104, 14),
+                            "composition bar": (36, 24, 196, 16)},
+            "riyadh-tower": {"skyline band": (0, 16, 245, 24),
+                             "tower": (100, 4, 52, 32),
+                             "burst": (36, 8, 52, 28)},
+            "huang-chip": {"senate building": (36, 6, 150, 34),
+                           "chip": (192, 4, 44, 36)},
+            "clipper-earth": {"orbit arc": (36, 4, 188, 36),
+                              "earth disc": (36, 6, 56, 34),
+                              "spacecraft": (116, 10, 104, 30)},
+            "gaza-tents": {"rain": (40, 2, 120, 14),
+                           "tent row with brown doors": (36, 12, 182, 26),
+                           "water band": (0, 34, 245, 6)},
+            "seoul-court": {"flag": (104, 2, 36, 16),
+                            "courthouse": (36, 10, 166, 30)},
+            "haiti-ship": {"ship": (36, 10, 158, 28),
+                           "shore headquarters": (200, 8, 40, 30),
+                           "wave band": (0, 34, 245, 6)},
+            "ecs-patrol": {"patrol ship": (36, 20, 120, 34),
+                           "sea band": (0, 60, 160, 10)},
+            "mauritania-boat": {"boat and sail": (36, 18, 120, 36),
+                                "shore": (124, 42, 36, 12),
+                                "sea band": (0, 60, 160, 10)},
         }
         img = self._render()
         for p in m.PANELS:
@@ -941,7 +952,7 @@ class DataTestV16(unittest.TestCase):
                             layer.getpixel((x, y)), bg,
                             f"{p['scene']} zone ink at {(x, y)}")
             cx, cy, cw, ch = self._card_box(p)
-            border = m.NAVY if tier == "hero" else m.RULE
+            border = m.NAVY if tier == "hero" else m.GREY
             for x in range(cx, cx + cw, 16):
                 self.assertEqual(img.getpixel((x, cy)), border,
                                  f"panel {p['n']} top border")
@@ -969,13 +980,13 @@ class DataTestV16(unittest.TestCase):
                     img.getpixel((sx0 + px + 5, sy0 + py + ph2 // 2)),
                     m.WHITE, f"panel {p['n']} badge pill missing")
 
-    # -- T72 strip (v16 numbers) ---------------------------------------------------------------------------
+    # -- T72 strip (v17 numbers) ---------------------------------------------------------------------------
     def test_t72_strip_six_stats_timeline(self):
         m = self.mod
         self.assertEqual(len(m.STATS), 6)
         self.assertEqual([(s["x"], s["w"]) for s in m.STATS],
-                         [(104, 149), (259, 140), (405, 160),
-                          (571, 160), (737, 128), (871, 138)])
+                         [(100, 157), (257, 146), (403, 168),
+                          (571, 168), (739, 134), (873, 140)])
         self.assertEqual(m.STRIP_TITLE_X, 10)
         fnum = self._font(m.SANS_B, m.SIZE_NUM)
         flab = self._font(m.SANS_SB, getattr(m, "SIZE_STAT_LABEL", 11.5))
@@ -1001,17 +1012,17 @@ class DataTestV16(unittest.TestCase):
             self.assertLessEqual(m.text_w(self.draw, line, fl),
                                  m.BOTTOM_TEXT_W)
 
-    # -- T73 zones, gutters, PAD (PLAN v16 section 2.2) ----------------------
+    # -- T73 zones, gutters, PAD (PLAN-V17 section 1.3) ----------------------
     def test_t73_zones_gutters_pad(self):
         m = self.mod
-        zones = [58, 4, 58, 4, 251, 5, 173, 5, 173, 5, 60, 4, 158, 4, 62]
+        zones = [58, 4, 58, 4, 244, 5, 168, 5, 168, 5, 72, 5, 162, 4, 62]
         self.assertEqual(sum(zones), 1024)
         self.assertEqual(m.PAD, 10)
         self.assertEqual((m.MASTHEAD_H, m.STRIP_Y, m.HERO_Y, m.MED1_Y,
                           m.MED2_Y, m.WIDE_Y, m.MAP_Y, m.BOTTOM_Y),
-                         (58, 62, 124, 380, 558, 736, 800, 962))
-        self.assertEqual(m.HERO_Y + m.HERO_H, 375,
-                         "hero zone ends at y375")
+                         (58, 62, 124, 373, 546, 719, 796, 962))
+        self.assertEqual(m.HERO_Y + m.HERO_H, 368,
+                         "hero zone ends at y368")
         self.assertEqual(m.HERO_X, [9, 347, 685])
         self.assertEqual(m.HERO_W_LIST, [330, 330, 330])
         self.assertEqual(m.MED_X, [10, 263, 516, 769])
@@ -1041,19 +1052,21 @@ class DataTestV16(unittest.TestCase):
         src = (ROOT / "render.py").read_text()
         self.assertNotIn("draw_tier_label", src)
 
-    # -- T75 label elements: circle + tab + source row -----------------------
-    def test_t75_label_elements_circle_tab_source(self):
+    # -- T75 label elements: circle + kicker + source row -------------------
+    def test_t75_label_elements_circle_kicker_source(self):
         m = self.mod
-        self.assertFalse(hasattr(m, "kicker_segments"),
-                         "kicker segments removed in v16")
-        tab_text = getattr(m, "tab_text", None)
-        self.assertIsNotNone(tab_text, "tab_text missing")
+        self.assertFalse(hasattr(m, "tab_text"),
+                         "tab text removed in v17 (kicker replaces it)")
+        self.assertFalse(hasattr(m, "draw_tab"),
+                         "tab band removed in v17")
+        kicker_text = getattr(m, "kicker_text", None)
+        self.assertIsNotNone(kicker_text, "kicker_text missing")
         for p in m.PANELS:
-            self.assertEqual(tab_text(p),
+            self.assertEqual(kicker_text(p),
                              f"{p['region']} · {p['kicker_place']}",
-                             f"panel {p['n']} tab text")
-            self.assertFalse(tab_text(p).startswith(str(p["n"])),
-                             f"panel {p['n']} tab repeats its number")
+                             f"panel {p['n']} kicker text")
+            self.assertFalse(kicker_text(p).startswith(str(p["n"])),
+                             f"panel {p['n']} kicker repeats its number")
             if p["n"] <= 3:
                 self.assertTrue(p["badge"], f"hero {p['n']} badge kept")
             else:
@@ -1071,9 +1084,9 @@ class DataTestV16(unittest.TestCase):
         card_fn = src.split("def draw_card")[1].split("def ")[0]
         self.assertIn("draw_numeral_circle", card_fn)
         self.assertIn("draw_source_row", card_fn)
-        self.assertIn("draw_tab", card_fn)
-        tab_fn = src.split("def draw_tab")[1].split("def ")[0]
-        self.assertIn("tab_text", tab_fn)
+        self.assertIn("draw_kicker", card_fn)
+        kicker_fn = src.split("def draw_kicker")[1].split("def ")[0]
+        self.assertIn("kicker_text", kicker_fn)
 
     # -- T76 peg once, no per-card date tag ----------------------------------
     def test_t76_peg_once_no_date_tag(self):
@@ -1092,21 +1105,23 @@ class DataTestV16(unittest.TestCase):
             self.assertNotIn("2026", joined)
             self.assertNotIn("Dec", joined)
 
-    # -- T77 wrap budgets v16 --------------------------------------------------
-    def test_t77_wrap_budgets_v16(self):
+    # -- T77 wrap budgets v17 --------------------------------------------------
+    def test_t77_wrap_budgets_v17(self):
         m = self.mod
-        fh28 = self._font(m.SERIF_B, 28)
-        fh22 = self._font(m.SERIF_B, 22)
-        fh21 = self._font(m.SERIF_B, 21)
-        ff14 = self._font(m.SANS_SB, 14)
+        fh31 = self._font(m.SERIF_B, 31)
+        fh24 = self._font(m.SERIF_B, 24)
+        fh20 = self._font(m.SERIF_B, 20)
+        ffh = self._font(m.SANS_SB, 15.5)
+        ffm = self._font(m.SANS_SB, 15)
+        ffw = self._font(m.SANS_SB, 14)
         for p in m.PANELS:
             tier = self._tier(p)
             self.assertLessEqual(len(p["facts"]), 58,
                                  f"panel {p['n']} fact budget 58 chars")
             if tier == "hero":
-                lines = m.wrap_strict(self.draw, p["head"], fh28, 310, 2)
+                lines = m.wrap_strict(self.draw, p["head"], fh31, 310, 2)
                 self.assertEqual(len(lines), 2, f"hero {p['n']} head")
-                flines = m.wrap_strict(self.draw, p["facts"], ff14, 310, 2)
+                flines = m.wrap_strict(self.draw, p["facts"], ffh, 310, 2)
                 self.assertEqual(len(flines), 2, f"hero {p['n']} facts")
                 why_w = (m.text_w(self.draw, "WHY ",
                                   self._font(m.SANS_B, 13))
@@ -1115,58 +1130,57 @@ class DataTestV16(unittest.TestCase):
                 self.assertLessEqual(why_w, 304, f"WHY {p['n']} slack")
                 self.assertGreaterEqual(310 - why_w, 6)
             elif tier == "medium":
-                lines = m.wrap_strict(self.draw, p["head"], fh22, 225, 2)
+                lines = m.wrap_strict(self.draw, p["head"], fh24, 225, 2)
                 self.assertEqual(len(lines), 2, f"med {p['n']} head")
-                flines = m.wrap_strict(self.draw, p["facts"], ff14, 225, 2)
-                self.assertEqual(len(flines), 1 if p["n"] == 10 else 2,
-                                 f"med {p['n']} facts")
+                flines = m.wrap_strict(self.draw, p["facts"], ffm, 225, 2)
+                self.assertEqual(len(flines), 2, f"med {p['n']} facts")
             else:
-                lines = m.wrap_strict(self.draw, p["head"], fh21, 317, 1)
+                lines = m.wrap_strict(self.draw, p["head"], fh20, 317, 1)
                 self.assertEqual(len(lines), 1, f"wide {p['n']} head")
-                flines = m.wrap_strict(self.draw, p["facts"], ff14, 317, 1)
+                flines = m.wrap_strict(self.draw, p["facts"], ffw, 317, 1)
                 self.assertEqual(len(flines), 1, f"wide {p['n']} facts")
         self.assertEqual(len(self._panel(1)["facts"]), 58,
                          "P1 fact is the 58-char budget case")
         p12 = self._panel(12)
         self.assertGreaterEqual(
-            317 - m.text_w(self.draw, p12["head"], fh21), 8,
-            "wide P12 headline slack 8px")
+            317 - m.text_w(self.draw, p12["head"], fh20), 8,
+            "wide P12 headline slack")
         self.assertGreaterEqual(
-            317 - m.text_w(self.draw, p12["facts"], ff14), 9,
-            "wide P12 fact slack 9px")
+            317 - m.text_w(self.draw, p12["facts"], ffw), 8,
+            "wide P12 fact slack")
         self.assertEqual(self._panel(6)["facts"],
                          "Debris 01:59 Thu. Injuries: 4, light–moderate.")
         self.assertIn("4", extract_numbers(self._panel(6)["facts"]))
 
-    # -- T78 ink stacks v16 ------------------------------------------------------
-    def test_t78_ink_stacks_v16(self):
+    # -- T78 ink stacks v17 ------------------------------------------------------
+    def test_t78_ink_stacks_v17(self):
         m = self.mod
         self.assertEqual(
             (m.HERO_HEAD_DY, m.HERO_FACT_DY, m.HERO_WHY_DY,
              getattr(m, "HERO_SRC_DY", None), m.HERO_HEAD_STEP,
              m.HERO_FACT_STEP),
-            (116, 183, 217, 234, 32, 17))
+            (100, 172, 211, 227, 33, 19))
         self.assertEqual(
             (m.MED_HEAD_DY, m.MED_FACT_DY,
              getattr(m, "MED_SRC_DY", None), m.MED_HEAD_STEP,
              m.MED_FACT_STEP),
-            (68, 121, 155, 25, 17))
+            (55, 111, 148, 27, 18))
         self.assertEqual(
             (m.WIDE_HEAD_DY, m.WIDE_FACT_DY,
              getattr(m, "WIDE_SRC_DY", None)),
-            (-4, 23, 39))
+            (10, 36, 53))
         self.assertEqual((m.STAT_NUM_DY, getattr(m, "STAT_LABEL_DY", None),
                           m.TIMELINE_DY),
-                         (-8, 26, 41))
+                         (-8, 26, 39))
         self.assertFalse(hasattr(m, "STAT_SRC_DY"))
-        self.assertEqual((m.DATE_DY, m.SUBLINE_DY), (-12, 40))
-        dys = (16, 31.5, 47, 62.5, 78, 93.5, 109, 124.5, 140)
+        self.assertEqual((m.DATE_DY, m.SUBLINE_DY), (-13, 39))
+        dys = (15, 31, 47, 63, 79, 95, 111, 127, 143)
         self.assertEqual(tuple(map(tuple, getattr(m, "ALSO_COL_DYS", ()))),
                          (dys, dys))
         # Chrome ink never touches its zone edge.
         tbox = self._ink((0, m.TIMELINE_DY), m.TIMELINE,
                          self._font(m.SANS_SB, m.SIZE_TIMELINE))
-        self.assertLessEqual(tbox[3], 57)
+        self.assertLessEqual(tbox[3], 55)
         sbox = self._ink((0, m.SUBLINE_DY), m.SUBLINE,
                          self._font(m.SANS_SB, m.SIZE_SUBLINE))
         self.assertLessEqual(sbox[3], 57)
@@ -1175,8 +1189,8 @@ class DataTestV16(unittest.TestCase):
             rows = [r for r in m.ALSO if m.also_column(r["n"]) == col]
             last = self._ink((0, m.ALSO_COL_DYS[col][-1]),
                              rows[-1]["head"], fhead)
-            self.assertLessEqual(last[3], 157, f"ALSO col{col} edge")
-        src_ink_max = {"hero": 247, "medium": 168, "wide": 52}
+            self.assertLessEqual(last[3], 161, f"ALSO col{col} edge")
+        src_ink_max = {"hero": 242, "medium": 166, "wide": 70}
         for p in m.PANELS:
             tier = self._tier(p)
             src_dy = {"hero": m.HERO_SRC_DY, "medium": m.MED_SRC_DY,
@@ -1185,8 +1199,8 @@ class DataTestV16(unittest.TestCase):
             self.assertLessEqual(bot, src_ink_max[tier],
                                  f"panel {p['n']} source ink edge")
 
-    # -- T79 scene zones v16 -------------------------------------------------------
-    def test_t79_scene_zones_v16(self):
+    # -- T79 scene zones v17 -------------------------------------------------------
+    def test_t79_scene_zones_v17(self):
         m = self.mod
         self.assertEqual(m.HERO_CIRCLE, (6, 6, 30))
         self.assertEqual(m.MED_CIRCLE, (6, 6, 26))
@@ -1221,8 +1235,11 @@ class DataTestV16(unittest.TestCase):
                                      f"{p['scene']} {el['name']} foot")
                 if el["band"]:
                     continue
+                # Bbox proxy for the circle zone; the per-pixel
+                # zone check above is authoritative (the Delhi
+                # dome bbox starts at y38 but its ink at y44).
                 if tier == "hero":
-                    self.assertTrue(dy >= 40 or dx >= 40,
+                    self.assertTrue(dy >= 36 or dx >= 40,
                                     f"{p['scene']} {el['name']} zone")
                 else:
                     self.assertTrue(dy > 34 or dx >= 36,
@@ -1233,11 +1250,11 @@ class DataTestV16(unittest.TestCase):
         m = self.mod
         self.assertEqual((m.HERO_SCENE_H, m.MED_SCENE_H,
                           getattr(m, "WIDE_SCENE_W", None), m.WIDE_SCENE_H),
-                         (121, 72, 160, 60))
+                         (88, 42, 160, 72))
         self.assertEqual((getattr(m, "HERO_PIC_H", None),
                           getattr(m, "MED_PIC_H", None),
                           getattr(m, "WIDE_PIC_H", None)),
-                         (101, 52, 42))
+                         (88, 42, 72))
         self.assertEqual(getattr(m, "WIDE_TEXT_DX", None), 170)
         floors = {"hero": (3, 4, 36, 20, 220), "medium": (2, 3, 36, 14, 150),
                   "wide": (2, 3, 32, 12, 120)}
@@ -1254,10 +1271,7 @@ class DataTestV16(unittest.TestCase):
                 self.assertGreaterEqual(el["stroke"], 6,
                                         f"{p['scene']} {el['name']}")
                 self.assertGreaterEqual(w, w_min)
-                if el["name"] == "composition bar":
-                    self.assertEqual(h, 12, "Nepal bar h12 exception")
-                else:
-                    self.assertGreaterEqual(h, 6 if el["band"] else h_min)
+                self.assertGreaterEqual(h, 6 if el["band"] else h_min)
                 widest = max(widest, w)
             self.assertGreaterEqual(widest, sil_min, f"{p['scene']} sil")
             scene_texts += [t["text"] for t in spec["texts"]]
@@ -1267,8 +1281,8 @@ class DataTestV16(unittest.TestCase):
                    "°C vs 1850–1900", "177", "65", "3,292", "623"}
         self.assertEqual(set(scene_texts), allowed)
 
-    # -- T81 honest charts v16 ---------------------------------------------------------
-    def test_t81_charts_honest_v16(self):
+    # -- T81 honest charts v17 ---------------------------------------------------------
+    def test_t81_charts_honest_v17(self):
         m = self.mod
         g = m.CLIMATE_GAUGE
         self.assertEqual((g["plot_x"], g["plot_w"]), (14, 272))
@@ -1289,57 +1303,65 @@ class DataTestV16(unittest.TestCase):
         self.assertGreaterEqual(48 - lab[3], 2)
         d = m.DELHI_CHART
         self.assertEqual((d["plot_x"], d["plot_w"], d["bar_h"]),
-                         (108, 220, 31))
-        self.assertEqual((d["bar177_y"], d["bar65_y"]), (34, 68))
+                         (108, 220, 24))
+        self.assertEqual((d["bar177_y"], d["bar65_y"]), (34, 62))
         self.assertEqual(m.bar_w(65, 177, 220), 81)
         self.assertEqual(getattr(m, "SIZE_CHART_VALUE_BAR", None), 22)
-        layer = m.render_scene_layer("delhi-bars", 330, 101)
-        filled = sum(1 for y in range(101) for x in range(220, 330)
+        layer = m.render_scene_layer("delhi-bars", 330, 88)
+        filled = sum(1 for y in range(88) for x in range(220, 330)
                      if layer.getpixel((x, y)) != m.MAPBG)
-        self.assertGreaterEqual(filled / (110 * 101), 0.21)
+        self.assertGreaterEqual(filled / (110 * 88), 0.21)
         bar = m.NEPAL_BAR
         self.assertEqual((bar["plot_x"], bar["plot_w"],
-                          bar["bar_y"], bar["bar_h"]), (14, 218, 38, 12))
-        self.assertEqual(m.segment_widths((3292, 623), 218), [183, 35])
+                          bar["bar_y"], bar["bar_h"]), (36, 196, 24, 16))
+        self.assertEqual(m.segment_widths((3292, 623), 196), [165, 31])
         spec = m.SCENE_SPECS["nepal-flood"]
-        labels = {t["text"]: t["bbox"] for t in spec["texts"]}
+        labels = {t["text"]: t for t in spec["texts"]}
         self.assertEqual(set(labels), {"3,292", "623"})
-        for text, (dx, dy, w, h) in labels.items():
-            self.assertGreaterEqual(38 - (dy + h), 3, f"{text} bar gap")
-            self.assertGreaterEqual(dy - 14, 3, f"{text} house gap")
-            self.assertEqual(dy, 17, f"{text} ink top 17")
-            self.assertLessEqual(dy + h, 35, f"{text} ink within 17..35")
+        seg_x = {"3,292": (36, 36 + 165), "623": (36 + 165, 36 + 196)}
+        for text, t in labels.items():
+            dx, dy, w, h = t["bbox"]
+            self.assertGreaterEqual(dy, 24, f"{text} inside bar top")
+            self.assertLessEqual(dy + h, 40, f"{text} inside bar foot")
+            self.assertGreaterEqual(dx, seg_x[text][0], f"{text} in segment")
+            self.assertLessEqual(dx + w, seg_x[text][1],
+                                 f"{text} within its segment")
+            self.assertEqual(t["size"], 17, f"{text} label size")
+            self.assertGreaterEqual(contrast(t["color"], t["bg"]), 4.5,
+                                    f"{text} label contrast")
         with self.assertRaises(ValueError):
             m.gauge_x(2.6, 272, 2.5)
         with self.assertRaises(ValueError):
             m.bar_w(-1, 177, 220)
 
-    # -- T82 type floors v16 --------------------------------------------------------------
-    def test_t82_type_floors_v16(self):
+    # -- T82 type floors v17 --------------------------------------------------------------
+    def test_t82_type_floors_v17(self):
         m = self.mod
-        self.assertEqual(getattr(m, "SIZE_HERO_HEAD", None), 28)
-        self.assertEqual(getattr(m, "SIZE_PANEL_HEAD", None), 22)
-        self.assertEqual(getattr(m, "SIZE_WIDE_HEAD", None), 21)
-        self.assertEqual(getattr(m, "SIZE_FACT", None), 14)
+        self.assertEqual(getattr(m, "SIZE_HERO_HEAD", None), 31)
+        self.assertEqual(getattr(m, "SIZE_PANEL_HEAD", None), 24)
+        self.assertEqual(getattr(m, "SIZE_WIDE_HEAD", None), 20)
+        self.assertEqual(getattr(m, "SIZE_FACT_HERO", None), 15.5)
+        self.assertEqual(getattr(m, "SIZE_FACT_MED", None), 15)
+        self.assertEqual(getattr(m, "SIZE_FACT_WIDE", None), 14)
         self.assertEqual(getattr(m, "SIZE_WHY", None), 13)
-        self.assertEqual(getattr(m, "SIZE_NUM", None), 28)
+        self.assertEqual(getattr(m, "SIZE_NUM", None), 28.5)
         self.assertEqual(getattr(m, "SIZE_ALSO", None), 13)
-        self.assertEqual(getattr(m, "SIZE_PIN", None), 11.5)
+        self.assertEqual(getattr(m, "SIZE_PIN", None), 12)
         self.assertEqual(getattr(m, "SIZE_CHART_VALUE_GAUGE", None), 30)
         self.assertEqual(getattr(m, "SIZE_CHART_VALUE_BAR", None), 22)
-        self.assertEqual(getattr(m, "SIZE_TAB", None), 12)
-        self.assertFalse(hasattr(m, "SIZE_KICKER"))
-        self.assertEqual(getattr(m, "SIZE_SRC", None), 12)
+        self.assertEqual(getattr(m, "SIZE_KICKER_HERO", None), 13.5)
+        self.assertFalse(hasattr(m, "SIZE_TAB"))
+        self.assertEqual(getattr(m, "SIZE_SRC", None), 12.5)
         self.assertEqual(getattr(m, "SIZE_BADGE_HERO", None), 19)
-        self.assertEqual(getattr(m, "SIZE_DATE", None), 41)
-        self.assertEqual(getattr(m, "SIZE_TIMELINE", None), 11.5)
-        self.assertGreaterEqual(m.SIZE_HERO_HEAD, 28)
-        self.assertGreaterEqual(m.SIZE_PANEL_HEAD, 22)
+        self.assertEqual(getattr(m, "SIZE_DATE", None), 42)
+        self.assertEqual(getattr(m, "SIZE_TIMELINE", None), 12)
+        self.assertGreaterEqual(m.SIZE_HERO_HEAD, 31)
+        self.assertGreaterEqual(m.SIZE_PANEL_HEAD, 24)
         sizes = [v for k, v in vars(m).items()
                  if k.startswith("SIZE_") and isinstance(v, (int, float))]
         self.assertTrue(sizes, "no SIZE_* constants found")
-        self.assertGreaterEqual(min(sizes), 11.5,
-                                "global type floor 11.5px")
+        self.assertGreaterEqual(min(sizes), 12,
+                                "global type floor 12px")
 
     # -- T83 ALSO format v15 -----------------------------------------------------------------
     def test_t83_also_format_v15(self):
@@ -1368,7 +1390,7 @@ class DataTestV16(unittest.TestCase):
             self.assertEqual(self._also(n)["head"], head, f"ALSO {n}")
         self.assertEqual((m.ALSO_COL_X, m.ALSO_COL_W),
                          ([292, 641], [341, 373]))
-        dys = (16, 31.5, 47, 62.5, 78, 93.5, 109, 124.5, 140)
+        dys = (15, 31, 47, 63, 79, 95, 111, 127, 143)
         self.assertEqual(tuple(map(tuple, getattr(m, "ALSO_COL_DYS", ()))),
                          (dys, dys))
         chips = [r["n"] for r in m.ALSO if r["chip"] != "CONFIRMED"]
@@ -1384,7 +1406,7 @@ class DataTestV16(unittest.TestCase):
             self.assertEqual(lead[1], m.REGION_COLORS[r["region"]])
             self.assertEqual(head, (r["head"], m.INK))
             self.assertEqual(tail[0], (r["src"], m.INK),
-                             f"ALSO {r['n']} source INK in v16")
+                             f"ALSO {r['n']} source INK")
             col_w = m.ALSO_COL_W[m.also_column(r["n"])]
             w = self._also_row_width(r)
             slacks.append(col_w - w)
@@ -1393,17 +1415,17 @@ class DataTestV16(unittest.TestCase):
         self.assertAlmostEqual(min(slacks), 4, delta=1.5)
         self.assertFalse(hasattr(m, "REGION_LINE"))
 
-    # -- T84 map v16 ----------------------------------------------------------------------------
-    def test_t84_map_v16(self):
+    # -- T84 map v17 ----------------------------------------------------------------------------
+    def test_t84_map_v17(self):
         m = self.mod
         self.assertEqual(m.MAP_W, 278)
-        self.assertEqual((m.MAP_INNER_W, m.MAP_INNER_H), (250, 100))
-        self.assertEqual(m.PIN_R, 9.5)
-        self.assertEqual(getattr(m, "SIZE_PIN", None), 11.5)
+        self.assertEqual((m.MAP_INNER_W, m.MAP_INNER_H), (250, 104))
+        self.assertEqual(m.PIN_R, 10)
+        self.assertEqual(getattr(m, "SIZE_PIN", None), 12)
         self.assertEqual(m.PINS[4][:2], (0.81, 0.18), "pin 4 Tianjin")
         self.assertEqual(m.PINS[5][:2], (0.75, 0.36), "pin 5 Nepal")
         self.assertEqual(m.PINS[10][:2], (0.89, 0.26), "pin 10 Seoul")
-        geo = {n: (fx * 250, fy * 100)
+        geo = {n: (fx * 250, fy * 104)
                for n, (fx, fy, kind) in m.PINS.items() if kind == "geo"}
         nums = sorted(geo)
         min_dist = 1e9
@@ -1417,12 +1439,12 @@ class DataTestV16(unittest.TestCase):
                 min_dist = min(min_dist, dist)
                 self.assertGreaterEqual(dist, 21, f"pins {a}-{b}")
             cx, cy = geo[a]
-            min_edge = min(min_edge, cx, cy, 250 - cx, 100 - cy)
-            self.assertGreaterEqual(min(cx, cy, 250 - cx, 100 - cy), 11.5)
+            min_edge = min(min_edge, cx, cy, 250 - cx, 104 - cy)
+            self.assertGreaterEqual(min(cx, cy, 250 - cx, 104 - cy), 11.5)
         self.assertEqual(pairs, 66)
-        self.assertAlmostEqual(min_dist, 21.47, delta=0.6)
-        self.assertAlmostEqual(min_edge, 15.0, delta=0.6)
-        box = self._ink((0, 0), "13", self._font(m.SANS_B, 11.5))
+        self.assertAlmostEqual(min_dist, 21.66, delta=0.6)
+        self.assertAlmostEqual(min_edge, 15.6, delta=0.6)
+        box = self._ink((0, 0), "13", self._font(m.SANS_B, 12))
         self.assertLessEqual(box[2] - box[0], 17)
         self.assertEqual(box[2] - box[0], 14, "pin 13 text w14")
         self.assertEqual(m.PINS[2][2], "badge")
@@ -1433,8 +1455,8 @@ class DataTestV16(unittest.TestCase):
         m = self.mod
         self.assertEqual(len(m.STATS), 6)
         self.assertEqual([(s["x"], s["w"]) for s in m.STATS],
-                         [(104, 149), (259, 140), (405, 160),
-                          (571, 160), (737, 128), (871, 138)])
+                         [(100, 157), (257, 146), (403, 168),
+                          (571, 168), (739, 134), (873, 140)])
         want = [("5", "KYIV DEAD THU", "REUTERS"),
                 ("+2.05°C", "NOVEMBER, PRELIM", "AP"),
                 ("177–65", "DELHI VOTE", "BUSINESSLINE"),
@@ -1444,8 +1466,8 @@ class DataTestV16(unittest.TestCase):
         self.assertEqual([(s["num"], s["label"], s["src"]) for s in m.STATS],
                          want)
         self.assertIn("20000", m.NUMBER_SOURCES)
-        fnum = self._font(m.SANS_B, 28)
-        flab = self._font(m.SANS_SB, 11.5)
+        fnum = self._font(m.SANS_B, 28.5)
+        flab = self._font(m.SANS_SB, 12)
         for s in m.STATS:
             seg_w = (m.text_w(self.draw, s["label"], flab)
                      + m.text_w(self.draw, " · ", flab)
@@ -1453,11 +1475,11 @@ class DataTestV16(unittest.TestCase):
             need = max(m.text_w(self.draw, s["num"], fnum), seg_w)
             self.assertLessEqual(need, s["w"] - 4, f"stat {s['num']}")
         tbox = self._ink((0, m.TIMELINE_DY), m.TIMELINE,
-                         self._font(m.SANS_SB, 11.5))
-        self.assertLessEqual(tbox[3], 57)
+                         self._font(m.SANS_SB, 12))
+        self.assertLessEqual(tbox[3], 55)
         self.assertAlmostEqual(m.text_w(self.draw, m.TIMELINE,
-                                        self._font(m.SANS_SB, 11.5)),
-                               644, delta=2)
+                                        self._font(m.SANS_SB, 12)),
+                               672, delta=2)
 
     # -- T86 downscale 300px ---------------------------------------------------------------------------
     def test_t86_downscale_300(self):
@@ -1477,25 +1499,24 @@ class DataTestV16(unittest.TestCase):
                                     f"panel {p['n']} scene at 300px")
             spec = m.SCENE_SPECS[p["scene"]]
             # Silhouette extents at 300px: the widest element
-            # stays >= 6px, and the tallest assembly stays
-            # >= 6px. The Nepal label+bar assembly (ink
-            # 17..50, h33) is the chart case: its bar alone
-            # is thin by design, the assembly reads.
+            # stays >= 6px, and the whole scene assembly
+            # (topmost ink to bottommost element) stays
+            # >= 6px tall.
             bw = max(el["bbox"][2] for el in spec["elements"])
-            bh = max(el["bbox"][3] for el in spec["elements"])
-            if spec["texts"]:
-                top = min(t["bbox"][1] for t in spec["texts"])
-                bot = max(el["bbox"][1] + el["bbox"][3]
-                          for el in spec["elements"])
-                bh = max(bh, bot - top)
+            top = min([el["bbox"][1] for el in spec["elements"]]
+                      + [t["bbox"][1] for t in spec["texts"]])
+            bot = max(el["bbox"][1] + el["bbox"][3]
+                      for el in spec["elements"])
+            bh = bot - top
             self.assertGreaterEqual(bw * scale, 6,
                                     f"{p['scene']} width at 300px")
             self.assertGreaterEqual(bh * scale, 6,
                                     f"{p['scene']} height at 300px")
         # Type carried at 300px, asserted from constants.
-        self.assertAlmostEqual(m.SIZE_HERO_HEAD * scale, 8.2, delta=0.1)
-        self.assertAlmostEqual(m.SIZE_NUM * scale, 8.2, delta=0.1)
-        self.assertAlmostEqual(m.SIZE_DATE * scale, 12.0, delta=0.1)
+        self.assertAlmostEqual(m.SIZE_HERO_HEAD * scale, 9.1, delta=0.1)
+        self.assertAlmostEqual(m.SIZE_PANEL_HEAD * scale, 7.0, delta=0.1)
+        self.assertAlmostEqual(m.SIZE_NUM * scale, 8.3, delta=0.1)
+        self.assertAlmostEqual(m.SIZE_DATE * scale, 12.3, delta=0.1)
         # R7 fallback trigger: vertical PAPER profiles at
         # 300px NEAREST must keep a >= 1px PAPER run between
         # the medium card rows; failure invokes the locked
@@ -1511,153 +1532,221 @@ class DataTestV16(unittest.TestCase):
             self.assertTrue(any(run),
                             f"300px profile x={x1024} lost the card gap")
 
-    # -- T87 region tab in the scene (new in v16) --------------------------------
-    def test_t87_region_tab_in_scene(self):
+    # -- T91 kicker line replaces the tab band (new in v17) ------------------
+    def test_t91_kicker_line_clean_cards(self):
         m = self.mod
-        self.assertFalse(hasattr(m, "SIZE_KICKER"),
-                         "kicker size must not exist in v16")
-        self.assertFalse(hasattr(m, "kicker_segments"),
-                         "kicker segments must not exist in v16")
-        self.assertEqual(getattr(m, "SIZE_TAB", None), 12)
-        self.assertEqual(getattr(m, "TAB_DY_OFFSET", None), 1)
-        self.assertEqual((getattr(m, "TAB_H", None),
-                          getattr(m, "WIDE_TAB_H", None)), (20, 18))
+        for gone in ("SIZE_TAB", "TAB_H", "WIDE_TAB_H", "tab_text",
+                     "draw_tab"):
+            self.assertFalse(hasattr(m, gone), f"{gone} removed in v17")
+        self.assertEqual(
+            (getattr(m, "SIZE_KICKER_HERO", None),
+             getattr(m, "SIZE_KICKER_MED", None),
+             getattr(m, "SIZE_KICKER_WIDE", None)),
+            (13.5, 13, 12.5))
         for region, colour in m.REGION_COLORS.items():
-            self.assertGreaterEqual(contrast(m.WHITE, colour), 4.5,
-                                    f"tab white on {region}")
-        self.assertGreaterEqual(
-            min(contrast(m.WHITE, c) for c in m.REGION_COLORS.values()),
-            5.6, "tab contrast minimum S.ASIA 5.69")
-        ftab = self._font(m.SANS_B, m.SIZE_TAB)
+            self.assertGreaterEqual(contrast(colour, m.WHITE), 4.5,
+                                    f"kicker {region} on white card")
         img = self._render()
         for p in m.PANELS:
             tier = self._tier(p)
-            sw, sh = self._scene_size(p)
-            pw, ph = self._pic_size(p)
-            tab_h = self._tab_h(p)
-            self.assertEqual(tab_h, 18 if tier == "wide" else 20,
-                             f"panel {p['n']} tab height")
-            self.assertEqual(ph + tab_h, sh, f"panel {p['n']} scene stack")
-            text = m.tab_text(p)
+            text = m.kicker_text(p)
             self.assertEqual(text, f"{p['region']} · {p['kicker_place']}",
-                             f"panel {p['n']} tab text")
+                             f"panel {p['n']} kicker text")
             self.assertEqual(extract_numbers(text), [],
-                             f"panel {p['n']} tab carries no number")
-            budget = {"hero": 320, "medium": 235, "wide": 150}[tier]
-            self.assertEqual(budget, sw - 10)
-            self.assertLessEqual(m.text_w(self.draw, text, ftab), budget,
-                                 f"panel {p['n']} tab width")
-            # The picture layer carries no tab; the tab is
-            # drawn by draw_card at the scene foot.
-            layer = m.render_scene_layer(p["scene"], pw, ph)
-            self.assertEqual(layer.size, (pw, ph),
-                             f"panel {p['n']} picture layer only")
-            cx, cy, _cw, _ch = self._card_box(p)
-            tab_y = cy + ph
+                             f"panel {p['n']} kicker carries no number")
+            fk = self._font(m.SANS_B, self._kicker_size(p))
+            total = 8 + 6 + m.text_w(self.draw, text, fk)
+            self.assertLessEqual(total, self._text_w(p),
+                                 f"panel {p['n']} kicker width")
+            cx, cy, cw, ch = self._card_box(p)
+            text_x = cx + (m.WIDE_TEXT_DX if tier == "wide" else m.PAD)
+            kdy = cy + self._kicker_dy(p)
             colour = m.REGION_COLORS[p["region"]]
-            bw = 2 if tier == "hero" else 1
-            # Right end of the band is pure region colour.
-            self.assertEqual(img.getpixel((cx + sw - bw - 3, tab_y + tab_h // 2)),
-                             colour, f"panel {p['n']} tab band missing")
-            # White tab text ink is present inside the band.
-            whites = sum(1 for yy in range(tab_y + bw, tab_y + tab_h - bw)
-                         for xx in range(cx + bw, cx + sw - bw)
-                         if img.getpixel((xx, yy)) == m.WHITE)
-            self.assertGreater(whites, 40,
-                               f"panel {p['n']} tab text ink missing")
-            # Outside the tab text ink box the band is exactly
-            # the region colour (no scene ink in the tab).
-            tbox = self._ink((cx + 10, tab_y + 1), text, ftab)
-            for yy in range(tab_y + bw, tab_y + tab_h - bw):
-                for xx in range(cx + bw, cx + sw - bw):
-                    if tbox[0] - 1 <= xx <= tbox[2] and tbox[1] - 1 <= yy <= tbox[3]:
-                        continue
-                    self.assertEqual(
-                        img.getpixel((xx, yy)), colour,
-                        f"panel {p['n']} tab ink leak at {(xx, yy)}")
+            # Region square at the kicker's left.
+            self.assertEqual(img.getpixel((text_x + 3, kdy + 8)), colour,
+                             f"panel {p['n']} kicker square missing")
+            # Region-colour kicker ink present in the kicker band.
+            kbox = self._ink((text_x + 14, kdy), text, fk)
+            ink_px = sum(1 for yy in range(kbox[1], kbox[3] + 1)
+                         for xx in range(kbox[0], kbox[2] + 1)
+                         if img.getpixel((xx, yy)) == colour)
+            self.assertGreater(ink_px, 20,
+                               f"panel {p['n']} kicker ink missing")
+            if tier != "wide":
+                # No saturated band at the scene foot: the last
+                # scene row is scene ink, not a full-width
+                # region-colour strip.
+                ph = self._pic_size(p)[1]
+                foot = [img.getpixel((xx, cy + ph - 1))
+                        for xx in range(cx + 2, cx + cw - 2)]
+                frac = sum(1 for pxv in foot if pxv == colour) / len(foot)
+                self.assertLess(frac, 0.5,
+                                f"panel {p['n']} scene foot is a tab band")
+        fk7 = self._font(m.SANS_B, 13)
         self.assertLessEqual(
-            m.text_w(self.draw, m.tab_text(self._panel(7)), ftab), 162 + 1,
-            "P7 tab is the widest at 162px")
+            14 + m.text_w(self.draw, m.kicker_text(self._panel(7)), fk7),
+            190, "P7 kicker is the widest medium kicker")
+        fk12 = self._font(m.SANS_B, 12.5)
         self.assertLessEqual(
-            m.text_w(self.draw, m.tab_text(self._panel(12)), ftab), 144 + 1,
-            "P12 tab 144px within the 150px wide budget")
+            14 + m.text_w(self.draw, m.kicker_text(self._panel(12)), fk12),
+            177, "P12 kicker within the wide text budget")
 
-    # -- T88 global type floor (new in v16) ----------------------------------------
+    # -- T92 three-tier hierarchy ratios (new in v17) --------------------------
+    def test_t92_three_tier_hierarchy(self):
+        m = self.mod
+        self.assertEqual((m.SIZE_HERO_HEAD, m.SIZE_PANEL_HEAD,
+                          m.SIZE_WIDE_HEAD), (31, 24, 20))
+        self.assertGreaterEqual(m.SIZE_HERO_HEAD / m.SIZE_PANEL_HEAD, 1.25,
+                                "hero/medium headline ratio")
+        self.assertGreaterEqual(m.SIZE_PANEL_HEAD / m.SIZE_WIDE_HEAD, 1.15,
+                                "medium/wide headline ratio")
+        self.assertGreater(m.SIZE_FACT_HERO, m.SIZE_FACT_MED)
+        self.assertGreater(m.SIZE_FACT_MED, m.SIZE_FACT_WIDE)
+        self.assertGreater(m.HERO_SCENE_H, m.MED_SCENE_H)
+        hero_area = 330 * m.HERO_H
+        med_area = 245 * m.MED_H
+        wide_area = m.WIDE_W * m.WIDE_H
+        self.assertEqual((hero_area, med_area, wide_area),
+                         (80520, 41160, 35784))
+        self.assertGreater(hero_area, med_area)
+        self.assertGreater(med_area, wide_area)
+
+    # -- T93 soft borders per tier (new in v17) ----------------------------------
+    def test_t93_soft_borders_per_tier(self):
+        m = self.mod
+        img = self._render()
+        for p in m.PANELS:
+            tier = self._tier(p)
+            cx, cy, cw, ch = self._card_box(p)
+            want = m.NAVY if tier == "hero" else m.GREY
+            self.assertEqual(img.getpixel((cx + cw // 2, cy)), want,
+                             f"panel {p['n']} top border")
+            self.assertEqual(img.getpixel((cx + cw // 2, cy + ch - 1)), want,
+                             f"panel {p['n']} bottom border")
+            self.assertEqual(img.getpixel((cx, cy + ch // 2)), want,
+                             f"panel {p['n']} left border")
+            self.assertEqual(img.getpixel((cx + cw - 1, cy + ch // 2)), want,
+                             f"panel {p['n']} right border")
+            if tier == "hero":
+                self.assertEqual(img.getpixel((cx + 40, cy + 1)), m.NAVY,
+                                 f"panel {p['n']} hero 2px border")
+            else:
+                self.assertNotEqual(img.getpixel((cx + 40, cy)), m.RULE,
+                                    f"panel {p['n']} border must be soft")
+
+    # -- T94 global type floor 12px (new in v17) -----------------------------------
+    def test_t94_global_type_floor_12(self):
+        m = self.mod
+        sizes = {k: v for k, v in vars(m).items()
+                 if k.startswith("SIZE_") and isinstance(v, (int, float))}
+        self.assertTrue(sizes, "no SIZE_* constants")
+        for name, size in sizes.items():
+            self.assertGreaterEqual(size, 12, f"{name} below the 12px floor")
+        self.assertGreaterEqual(min(sizes.values()) * 0.75, 9.0,
+                                "12px floor is 9px at 768")
+        self.assertGreaterEqual(m.SIZE_FACT_MED * 0.75, 11.25,
+                                "medium fact 15px at 768")
+
+    # -- T95 Nepal labels inside segments (new in v17) -------------------------------
+    def test_t95_nepal_labels_inside_segments(self):
+        m = self.mod
+        self.assertEqual(getattr(m, "SIZE_NEPAL_LABEL", None), 17)
+        bar = m.NEPAL_BAR
+        self.assertEqual((bar["plot_x"], bar["plot_w"], bar["bar_y"],
+                          bar["bar_h"]), (36, 196, 24, 16))
+        widths = m.segment_widths(bar["parts"], bar["plot_w"])
+        self.assertEqual(widths, [165, 31])
+        fseg = self._font(m.SANS_B, m.SIZE_NEPAL_LABEL)
+        self.assertLessEqual(m.text_w(self.draw, "623", fseg), widths[1],
+                             "623 label fits its 31px segment")
+        self.assertLessEqual(m.text_w(self.draw, "3,292", fseg), widths[0],
+                             "3,292 label fits its segment")
+        layer = m.render_scene_layer("nepal-flood", 245, 42)
+        # Segment colours present; label ink inside the bar.
+        self.assertEqual(layer.getpixel((40, 38)), m.NAVY,
+                         "Nepal segment 1 navy")
+        self.assertEqual(layer.getpixel((230, 38)), m.GOLD,
+                         "Nepal segment 2 gold")
+        whites = sum(1 for yy in range(24, 40) for xx in range(36, 201)
+                     if layer.getpixel((xx, yy)) == m.WHITE)
+        self.assertGreater(whites, 20, "Nepal 3,292 white label ink")
+
+    # -- T88 global type floor (v17: 12px) ----------------------------------------
     def test_t88_global_type_floor(self):
         m = self.mod
         sizes = {k: v for k, v in vars(m).items()
                  if k.startswith("SIZE_") and isinstance(v, (int, float))}
         self.assertTrue(sizes, "no SIZE_* constants")
         for name, size in sizes.items():
-            self.assertGreaterEqual(size, 11.5, f"{name} below the floor")
+            self.assertGreaterEqual(size, 12, f"{name} below the floor")
         want = {
-            "SIZE_STRIP_TITLE": 11.5, "SIZE_STAT_LABEL": 11.5,
-            "SIZE_TIMELINE": 11.5, "SIZE_PIN": 11.5,
-            "SIZE_MAP_NOTE": 11.5, "SIZE_ALSO_NOTE": 11.5,
-            "SIZE_FACT": 14, "SIZE_SRC": 12, "SIZE_HERO_HEAD": 28,
-            "SIZE_PANEL_HEAD": 22, "SIZE_WHY": 13, "SIZE_DATE": 41,
-            "SIZE_DATECHECK": 12.5, "SIZE_LEGEND": 12.5,
+            "SIZE_STRIP_TITLE": 12, "SIZE_STAT_LABEL": 12,
+            "SIZE_TIMELINE": 12, "SIZE_PIN": 12,
+            "SIZE_MAP_NOTE": 12, "SIZE_ALSO_NOTE": 12,
+            "SIZE_FACT_HERO": 15.5, "SIZE_FACT_MED": 15,
+            "SIZE_FACT_WIDE": 14, "SIZE_SRC": 12.5,
+            "SIZE_HERO_HEAD": 31,
+            "SIZE_PANEL_HEAD": 24, "SIZE_WHY": 13, "SIZE_DATE": 42,
+            "SIZE_DATECHECK": 13, "SIZE_LEGEND": 12.5,
             "SIZE_CHART_LABEL": 12.5, "SIZE_CHART_VALUE_GAUGE": 30,
             "SIZE_CHART_VALUE_BAR": 22, "SIZE_NUMERAL_HERO": 16,
             "SIZE_NUMERAL_MED": 14, "SIZE_BADGE_HERO": 19,
-            "SIZE_TAB": 12,
+            "SIZE_KICKER_HERO": 13.5, "SIZE_KICKER_MED": 13,
+            "SIZE_KICKER_WIDE": 12.5,
         }
         for name, size in want.items():
             self.assertEqual(getattr(m, name, None), size, name)
-        self.assertGreaterEqual(min(sizes.values()) * 0.75, 8.6,
-                                "11.5px floor is 8.6px at 768")
-        self.assertAlmostEqual(13 * 0.75, 9.8, delta=0.1,
-                               msg="13px body floor is 9.8px at 768")
-        self.assertGreaterEqual(m.SIZE_FACT * 0.75, 10.5,
-                                "fact 14px is 10.5px at 768")
+        self.assertGreaterEqual(min(sizes.values()) * 0.75, 9.0,
+                                "12px floor is 9px at 768")
+        self.assertGreaterEqual(m.SIZE_FACT_MED * 0.75, 11.25,
+                                "medium fact 15px at 768")
 
-    # -- T89 per-panel text budgets (new in v16) ------------------------------------
+    # -- T89 per-panel text budgets (v17) ------------------------------------
     def test_t89_panel_text_budgets(self):
         m = self.mod
         # Fonts come from the module constants, so this test
-        # measures the shipped sizes: on v15 (27/21/13/11,
-        # P3 fact one line) it must fail.
+        # measures the shipped sizes: on v16 (28/22/21/14/12)
+        # it must fail.
         self.assertEqual((m.SIZE_HERO_HEAD, m.SIZE_PANEL_HEAD,
-                          m.SIZE_WIDE_HEAD, m.SIZE_FACT, m.SIZE_SRC),
-                         (28, 22, 21, 14, 12))
-        fh28 = self._font(m.SERIF_B, m.SIZE_HERO_HEAD)
-        fh22 = self._font(m.SERIF_B, m.SIZE_PANEL_HEAD)
-        fh21 = self._font(m.SERIF_B, m.SIZE_WIDE_HEAD)
-        ff14 = self._font(m.SANS_SB, m.SIZE_FACT)
-        head_fonts = {"hero": fh28, "medium": fh22, "wide": fh21}
+                          m.SIZE_WIDE_HEAD, m.SIZE_FACT_HERO,
+                          m.SIZE_FACT_MED, m.SIZE_FACT_WIDE, m.SIZE_SRC),
+                         (31, 24, 20, 15.5, 15, 14, 12.5))
+        fh31 = self._font(m.SERIF_B, m.SIZE_HERO_HEAD)
+        fh24 = self._font(m.SERIF_B, m.SIZE_PANEL_HEAD)
+        fh20 = self._font(m.SERIF_B, m.SIZE_WIDE_HEAD)
+        head_fonts = {"hero": fh31, "medium": fh24, "wide": fh20}
         widths = {"hero": 310, "medium": 225, "wide": 317}
-        src_max = {"hero": 260, "medium": 198, "wide": 198}
+        src_max = {"hero": 270, "medium": 203, "wide": 203}
         src_seen = {"hero": 0, "medium": 0, "wide": 0}
         for p in m.PANELS:
             tier = self._tier(p)
             tw = widths[tier]
             fh = head_fonts[tier]
+            ff = self._font(m.SANS_SB, self._fact_size(p))
             head_max = 1 if tier == "wide" else 2
             fact_max = 1 if tier == "wide" else 2
             head_lines = m.wrap_strict(self.draw, p["head"], fh, tw, head_max)
-            fact_lines = m.wrap_strict(self.draw, p["facts"], ff14, tw,
+            fact_lines = m.wrap_strict(self.draw, p["facts"], ff, tw,
                                        fact_max)
             if tier == "hero":
                 self.assertEqual(len(head_lines), 2, f"hero {p['n']} head")
                 self.assertEqual(len(fact_lines), 2, f"hero {p['n']} facts")
                 self.assertLessEqual(
                     max(m.text_w(self.draw, ln, fh) for ln in head_lines),
-                    244, f"hero {p['n']} widest head line")
+                    270, f"hero {p['n']} widest head line")
                 self.assertLessEqual(
-                    max(m.text_w(self.draw, ln, ff14) for ln in fact_lines),
-                    197, f"hero {p['n']} widest fact line")
+                    max(m.text_w(self.draw, ln, ff) for ln in fact_lines),
+                    218, f"hero {p['n']} widest fact line")
             elif tier == "medium":
                 self.assertEqual(len(head_lines), 2, f"med {p['n']} head")
                 self.assertLessEqual(
                     max(m.text_w(self.draw, ln, fh) for ln in head_lines),
-                    189, f"med {p['n']} widest head line")
-                want_fact = 1 if p["n"] == 10 else 2
-                self.assertEqual(len(fact_lines), want_fact,
+                    207, f"med {p['n']} widest head line")
+                self.assertEqual(len(fact_lines), 2,
                                  f"med {p['n']} facts")
-                if p["n"] == 10:
-                    self.assertAlmostEqual(
-                        m.text_w(self.draw, fact_lines[0], ff14), 213,
-                        delta=1, msg="P10 one-line fact 213px")
+                self.assertLessEqual(
+                    max(m.text_w(self.draw, ln, ff) for ln in fact_lines),
+                    197, f"med {p['n']} widest fact line")
             else:
                 self.assertEqual(len(head_lines), 1, f"wide {p['n']} head")
                 self.assertEqual(len(fact_lines), 1, f"wide {p['n']} facts")
@@ -1677,43 +1766,48 @@ class DataTestV16(unittest.TestCase):
             self.assertLessEqual(src_seen[tier], cap + 1,
                                  f"{tier} widest source row")
         p12 = self._panel(12)
-        self.assertAlmostEqual(m.text_w(self.draw, p12["head"], fh21),
-                               309, delta=1, msg="P12 headline 309px")
-        self.assertAlmostEqual(m.text_w(self.draw, p12["facts"], ff14),
-                               308, delta=1, msg="P12 fact 308px")
+        self.assertAlmostEqual(m.text_w(self.draw, p12["head"], fh20),
+                               294, delta=1, msg="P12 headline 294px")
+        self.assertAlmostEqual(
+            m.text_w(self.draw, p12["facts"],
+                     self._font(m.SANS_SB, m.SIZE_FACT_WIDE)),
+            308, delta=1, msg="P12 fact 308px")
         with self.assertRaises(ValueError):
-            m.wrap_strict(self.draw, "Supercalifragilisticword", fh28, 60, 2)
+            m.wrap_strict(self.draw, "Supercalifragilisticword", fh31, 60, 2)
         with self.assertRaises(ValueError):
-            m.wrap_strict(self.draw, "", fh28, 310, 2)
+            m.wrap_strict(self.draw, "", fh31, 310, 2)
         with self.assertRaises(ValueError):
-            m.wrap_strict(self.draw, "word " * 40, ff14, 310, 2)
+            m.wrap_strict(self.draw, "word " * 40,
+                          self._font(m.SANS_SB, m.SIZE_FACT_HERO), 310, 2)
 
-    # -- T90 hierarchy and breathing room (new in v16) -------------------------------
+    # -- T90 hierarchy and breathing room (v17) -------------------------------
     def test_t90_hierarchy_and_rhythm(self):
         m = self.mod
         self.assertGreater(m.SIZE_DATE, m.SIZE_HERO_HEAD)
         self.assertGreater(m.SIZE_HERO_HEAD, m.SIZE_PANEL_HEAD)
-        self.assertGreater(m.SIZE_PANEL_HEAD, m.SIZE_FACT)
-        self.assertGreater(m.SIZE_FACT, m.SIZE_SRC)
+        self.assertGreater(m.SIZE_PANEL_HEAD, m.SIZE_FACT_MED)
+        self.assertGreater(m.SIZE_FACT_MED, m.SIZE_SRC)
         self.assertEqual((m.SIZE_DATE, m.SIZE_HERO_HEAD, m.SIZE_PANEL_HEAD,
-                          m.SIZE_FACT, m.SIZE_SRC), (41, 28, 22, 14, 12))
+                          m.SIZE_FACT_HERO, m.SIZE_FACT_MED,
+                          m.SIZE_FACT_WIDE, m.SIZE_SRC),
+                         (42, 31, 24, 15.5, 15, 14, 12.5))
         hero_area = 330 * m.HERO_H
         med_area = 245 * m.MED_H
         wide_area = m.WIDE_W * m.WIDE_H
         self.assertEqual((hero_area, med_area, wide_area),
-                         (82830, 42385, 29820))
+                         (80520, 41160, 35784))
         self.assertGreater(hero_area, med_area)
         self.assertGreater(med_area, wide_area)
-        self.assertEqual(m.HERO_Y + m.HERO_H, 375, "hero zone ends y375")
-        self.assertFalse(hasattr(m, "SIZE_KICKER"),
-                         "no fifth text block: kicker is gone")
+        self.assertEqual(m.HERO_Y + m.HERO_H, 368, "hero zone ends y368")
         # Ink gaps between blocks, measured per panel on the
-        # real strings with the locked DY chain.
+        # real strings with the locked DY chain. Blocks:
+        # scene, kicker, headline, fact, WHY (heroes), source.
         for p in m.PANELS:
             tier = self._tier(p)
             tw = {"hero": 310, "medium": 225, "wide": 317}[tier]
             fh = self._font(m.SERIF_B, self._head_size(p))
             ff = self._font(m.SANS_SB, self._fact_size(p))
+            fk = self._font(m.SANS_B, self._kicker_size(p))
             head_lines = m.wrap_strict(self.draw, p["head"], fh, tw,
                                        1 if tier == "wide" else 2)
             fact_lines = m.wrap_strict(self.draw, p["facts"], ff, tw,
@@ -1732,11 +1826,13 @@ class DataTestV16(unittest.TestCase):
                 h_dy, h_step = m.WIDE_HEAD_DY, 0
                 f_dy, f_step, src_y = m.WIDE_FACT_DY, 0, m.WIDE_SRC_DY
                 blocks = []
+            kbox = self._ink((0, self._kicker_dy(p)), m.kicker_text(p), fk)
+            blocks.append((0, kbox[1], 0, kbox[3]))
             head_boxes = [self._ink((0, h_dy + i * h_step), ln, fh)
                           for i, ln in enumerate(head_lines)]
             if len(head_boxes) == 2:
                 self.assertGreaterEqual(
-                    head_boxes[1][1] - head_boxes[0][3], 3,
+                    head_boxes[1][1] - head_boxes[0][3], 2,
                     f"panel {p['n']} headline inter-line gap")
             f_off = (m.FACT_1LINE_OFFSETS[tier]
                      if len(fact_lines) == 1 else 0)
@@ -1751,16 +1847,15 @@ class DataTestV16(unittest.TestCase):
                 blocks.append((0, wbox[1], 0, wbox[3]))
             s_top, s_bot = self._src_ink_box(p, src_y)
             blocks.append((0, s_top, 0, s_bot))
-            # Text blocks: headline + fact + source (+ WHY on
-            # heroes) = 4 on heroes, 3 elsewhere; the scene
-            # block above them is not a text block.
+            # Text blocks: kicker + headline + fact + source
+            # (+ WHY on heroes) = 5 on heroes, 4 elsewhere; the
+            # scene block above them is not a text block.
             text_blocks = len(blocks) - (0 if tier == "wide" else 1)
-            self.assertEqual(text_blocks, 4 if tier == "hero" else 3,
+            self.assertEqual(text_blocks, 5 if tier == "hero" else 4,
                              f"panel {p['n']} text block count")
-            floor = 2 if tier == "wide" else 3
             for a, b in zip(blocks, blocks[1:]):
                 self.assertGreaterEqual(
-                    b[1] - a[3], floor,
+                    b[1] - a[3], 3,
                     f"panel {p['n']} block gap {a} -> {b}")
 
     # -- legacy: counts, numbering, tiers --------------------------------------
@@ -2015,12 +2110,13 @@ class DataTestV16(unittest.TestCase):
             "UN News · ABS + others) · Pins 1–13 = panels · "
             "Scenes drawn, not photos.")
 
-    def test_t41_submit_title_exact_v15(self):
+    def test_t41_submit_title_exact_v17(self):
         want = ("31 stories · 10 regions · 13 panels · Kyiv 5 Thu · "
-                "Nov +2.05°C · Delhi 177–65 · Clipper 20:14 UTC · "
-                "3 Dec 2026")
+                "Nov +2.05°C · Delhi 177–65 · v17 · 3 Dec 2026")
         self.assertEqual(self.mod.TITLE, want)
-        self.assertEqual(len(self.mod.TITLE), 110)
+        self.assertEqual(len(self.mod.TITLE), 96)
+        self.assertTrue(85 <= len(self.mod.TITLE) <= 104,
+                        "F1 spec-sheet title length")
 
     def test_t36_word_budgets_v16(self):
         m = self.mod
@@ -2080,14 +2176,14 @@ class DataTestV16(unittest.TestCase):
         self.assertEqual(bar["parts"], (3292, 623))
         self.assertEqual(bar["total"], 3915)
         self.assertEqual((bar["plot_x"], bar["plot_w"],
-                          bar["bar_y"], bar["bar_h"]), (14, 218, 38, 12))
-        widths = m.segment_widths((3292, 623), 218)
-        self.assertEqual(widths, [183, 35])
-        self.assertEqual(sum(widths), 218)
-        fseg = self._font(m.SANS_B, getattr(m, "SIZE_CHART_VALUE_BAR", 22))
-        self.assertGreater(m.text_w(self.draw, "623", fseg), widths[1],
-                           "623 label must sit above its segment")
-        self.assertLessEqual(m.text_w(self.draw, "3,292", fseg), 70)
+                          bar["bar_y"], bar["bar_h"]), (36, 196, 24, 16))
+        widths = m.segment_widths((3292, 623), 196)
+        self.assertEqual(widths, [165, 31])
+        self.assertEqual(sum(widths), 196)
+        fseg = self._font(m.SANS_B, getattr(m, "SIZE_NEPAL_LABEL", 17))
+        self.assertLessEqual(m.text_w(self.draw, "623", fseg), widths[1],
+                             "623 label fits inside its segment in v17")
+        self.assertLessEqual(m.text_w(self.draw, "3,292", fseg), widths[0])
         with self.assertRaises(ValueError):
             m.gauge_x(2.6, 272, 2.5)
         with self.assertRaises(ValueError):
@@ -2192,12 +2288,12 @@ class DataTestV16(unittest.TestCase):
         self.assertGreaterEqual(
             min(contrast(c, m.WHITE) for c in want.values()), 5.6)
         for p in m.PANELS:
-            self.assertEqual(m.tab_text(p),
+            self.assertEqual(m.kicker_text(p),
                              f"{p['region']} · {p['kicker_place']}",
-                             f"panel {p['n']} tab carries region colour")
+                             f"panel {p['n']} kicker carries region colour")
             self.assertGreaterEqual(
-                contrast(m.WHITE, m.REGION_COLORS[p["region"]]), 4.5,
-                f"panel {p['n']} white tab text contrast")
+                contrast(m.REGION_COLORS[p["region"]], m.WHITE), 4.5,
+                f"panel {p['n']} kicker text contrast on white")
         also_segs = getattr(m, "also_segments", None)
         self.assertIsNotNone(also_segs, "also_segments missing")
         for r in m.ALSO:
@@ -2229,10 +2325,10 @@ class DataTestV16(unittest.TestCase):
         for p in m.PANELS:
             tw = self._text_w(p)
             sw, _sh = self._scene_size(p)
-            ft = self._font(m.SANS_B, self._tab_size(p))
-            tab_w = m.text_w(self.draw, m.tab_text(p), ft)
-            self.assertLessEqual(tab_w, sw - 10,
-                                 f"tab {p['n']} {tab_w:.0f}px")
+            fk = self._font(m.SANS_B, self._kicker_size(p))
+            kicker_w = 8 + 6 + m.text_w(self.draw, m.kicker_text(p), fk)
+            self.assertLessEqual(kicker_w, tw,
+                                 f"kicker {p['n']} {kicker_w:.0f}px")
             self.assertLessEqual(self._src_row_width(p), tw,
                                  f"source row {p['n']}")
             if p["badge"]:
@@ -2255,10 +2351,10 @@ class DataTestV16(unittest.TestCase):
         self.assertLessEqual(m.text_w(self.draw, m.SUBLINE, fsub), 600)
         fmb = self._font(m.SANS_B, m.SIZE_MASTHEAD_BADGE)
         for line in m.MASTHEAD_BADGE_LINES:
-            self.assertLessEqual(m.text_w(self.draw, line, fmb), 150)
+            self.assertLessEqual(m.text_w(self.draw, line, fmb), 160)
         src = (ROOT / "render.py").read_text()
         card_fn = src.split("def draw_card")[1].split("def ")[0]
-        self.assertIn("draw_tab", card_fn)
+        self.assertIn("draw_kicker", card_fn)
         self.assertIn("draw_source_row", card_fn)
         self.assertIn("FACT_1LINE_OFFSETS", card_fn)
 
@@ -2276,7 +2372,7 @@ class DataTestV16(unittest.TestCase):
         for p in m.PANELS:
             texts += [p["head"], p["facts"], p["why"], p["badge"],
                       f"{p['src']} {p['chip']} {p['peg']}"]
-            texts += [m.tab_text(p)]
+            texts += [m.kicker_text(p)]
         also_segs = getattr(m, "also_segments", None)
         for r in m.ALSO:
             texts += [r["head"],
@@ -2311,9 +2407,9 @@ class DataTestV16(unittest.TestCase):
         self.assertNotIn("H-6", allowed["6"])
         self.assertIn("Game 9", allowed["9"])
         for p in m.PANELS:
-            toks = extract_numbers(m.tab_text(p))
+            toks = extract_numbers(m.kicker_text(p))
             self.assertEqual(toks, [],
-                             f"panel {p['n']} tab carries no number")
+                             f"panel {p['n']} kicker carries no number")
         also_segs = getattr(m, "also_segments", None)
         self.assertIsNotNone(also_segs)
         for r in m.ALSO:
@@ -2410,7 +2506,7 @@ class DataTestV16(unittest.TestCase):
         for width in (768, 480, 300):
             small = img.resize((width, width))
             self.assertEqual(small.size, (width, width))
-        self.assertGreaterEqual(m.MED_SCENE_H * 300 / 1024, 15)
+        self.assertGreaterEqual(m.MED_SCENE_H * 300 / 1024, 12)
         self.assertGreaterEqual(contrast(m.WHITE, m.NAVY), 7)
         self.assertGreaterEqual(contrast(m.INK, m.PAPER), 7)
         scale = 300 / 1024
