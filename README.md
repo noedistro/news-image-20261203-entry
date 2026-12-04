@@ -8,15 +8,18 @@ An entry for the [make.fun](https://make.fun) competition
 [news-image-20261203](https://make.fun/c/news-image-20261203): sum up
 Thursday 3 December 2026's world news in one image.
 
-The entry is a one-page newspaper front page, 1024×1024: 33 stories
-across 10 regions, 13 of them with drawn scenes and stat badges.
-Every story carries
-its source outlet and a status chip (CONFIRMED, REPORTED, CLAIM or
-OFFICIAL), plus a date tag — TODAY for events that happened or were
-first reported on 3 December 2026, UPDATE for 3 December developments
-whose earlier origin date is named on the panel. A DATE CHECK bar
-lists well-known stories that are *not* 3 December news and why they
-appear only as background.
+The entry is a one-page newspaper front page, 1024×1024: 31 stories
+across 10 regions — 11 pictured story cards plus 20 numbered ALSO
+rows. Three lead cards (Kyiv strikes, the November temperature
+record shown as a threshold gauge, Delhi's 177–65 parliament vote
+shown as honest bars) sit above eight medium cards, each with a
+drawn scene that names its story. Every story carries its source
+outlet and a status chip (CONFIRMED, REPORTED or CLAIM), plus a date
+tag — TODAY for events that happened or were first reported on
+3 December 2026, UPDATE for 3 December developments whose earlier
+origin date is named on the panel. A numbered pin map locates the
+11 panels, and a DATE CHECK bar lists well-known stories that are
+*not* 3 December news and why they appear only as background.
 
 ## How it runs
 
@@ -51,8 +54,11 @@ The tests check the PNG gate (whole file, valid chunk CRCs,
 1024×1024, byte limit), byte-identical output across two runs of
 `main.ts`, survival on a mounted output directory, that
 `main.ts` uses only Node's standard library, and the story data
-(33 stories: 13 panels numbered 1-13 with source, chip, badge and
-date tag; 20 ALSO rows numbered 14-33; 10 regions, none over 30%).
+(31 stories: 11 panels numbered 1-11 with source, chip and date tag;
+20 ALSO rows numbered 12-31; 10 regions, none over 30%), the honest
+charts (temperature gauge, vote bars, composition bar), the
+token-based ban on unsourced numbers, scene element sizes, and
+edge cases that must fail loudly instead of crashing.
 
 ## License
 
