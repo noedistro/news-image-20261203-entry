@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""Gate + data tests for the news-image-20261203 entry (v10).
+"""Gate + data tests for the news-image-20261203 entry (v11).
 
 Run: python3 -m unittest test_entry -v
 
-ImageGateTest / ProgramTest keep the v8 program gate: whole PNG with
-valid CRCs, byte and pixel limits, two byte-identical runs, a mounted
-output directory without EBUSY, no rmSync of the output dir, and a
-standard-library-only entrypoint.
+This suite encodes PLAN v11 section 6 (T01-T26) as locked by
+Session B. ImageGateTest / ProgramTest keep the program gate from
+RULES.txt: whole PNG with valid CRCs, byte and pixel limits, two
+byte-identical runs, a mounted output directory without EBUSY, no
+rmSync of the output dir, and a standard-library-only entrypoint.
 
-DataTestV10 encodes PLAN v10 section 7 (Session A + Session B patch
-K1-K12): 31 stories (11 panels + 20 ALSO), 10 regions with none over
-30%, TODAY 16 / UPDATE 15 with day tokens in every headline, Kyiv's
-Wednesday toll isolated to DATE CHECK, every number allowlisted
-against freshness-v9 (plus the one new gauge key "2.00"), measured
-text overflow as a hard failure, 11 semantic scenes, non-overlapping
-map pins, and downscale dimensions. K11 disposition: 34 v9 tests
-retained unchanged, 4 updated with written reasons (pin badge/floor,
-lead font floor, lead text geometry, strip budgets), 11 new tests
-for the v10 renumbering, honest charts, the token-based 850 ban,
-scene element sizes, edge cases, and the pixel budget.
+DataTestV11 encodes the v11 decisions: 31 stories (11 panels + 20
+ALSO), 10 regions with the Session B counts (GLOBAL 3, AFRICA 4
+after correction K-9), TODAY 16 / UPDATE 15 with day tokens in
+every headline, Kyiv's Wednesday toll isolated to DATE CHECK with
+the corrected third-day WHY (K-1) and no "(Fastiv)" (K-2), the
+locked Session B rows 21/22/25/28/29 (K-12..K-15, K-18), a number
+allowlist covering every printed text (new keys 19, 2029, 850, 0,
+2.5, 12, 21, 22; 850 sourced but never printed, K-16), measured
+text fits and ink bounds that fail hard instead of truncating,
+honest horizontal charts (climate gauge, Delhi bars, Nepal
+composition bar), 11 semantic scenes with at least five elements
+each above the size floor, non-colliding map pins on the 228x112
+inner area, the locked 1024px pixel budget, and the exact
+spec-sheet submit title (103 characters).
 """
 
 import hashlib
@@ -67,11 +71,13 @@ def load_render():
 
 
 class ImageGateTest(unittest.TestCase):
-    def test_entry_exists_and_within_byte_limit(self):
+    """T01-T04: the sealed gate, determinism, size, downscale."""
+
+    def test_t01_entry_exists_and_within_byte_limit(self):
         self.assertTrue(ENTRY.is_file(), "entry.png missing")
         self.assertLessEqual(ENTRY.stat().st_size, MAX_BYTES)
 
-    def test_dimensions_are_1024_square(self):
+    def test_t01_dimensions_are_1024_square(self):
         data = ENTRY.read_bytes()
         chunks = png_chunks(data)
         self.assertEqual(chunks[0][0], b"IHDR")
@@ -80,7 +86,7 @@ class ImageGateTest(unittest.TestCase):
         self.assertLessEqual(width, MAX_SIDE)
         self.assertLessEqual(height, MAX_SIDE)
 
-    def test_png_is_whole_with_valid_crcs(self):
+    def test_t01_png_is_whole_with_valid_crcs(self):
         data = ENTRY.read_bytes()
         chunks = png_chunks(data)
         self.assertEqual(chunks[-1][0], b"IEND")
@@ -89,36 +95,44 @@ class ImageGateTest(unittest.TestCase):
             self.assertEqual(zlib.crc32(ctype + body) & 0xFFFFFFFF, crc,
                              f"bad CRC in {ctype!r}")
 
-    def test_render_is_deterministic(self):
+    def test_t02_render_is_deterministic(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "again.png"
             subprocess.run(["python3", str(ROOT / "render.py"), str(out)],
                            check=True, capture_output=True, text=True)
             self.assertEqual(sha256(out), sha256(ENTRY))
 
-    def test_file_size_target_reported(self):
+    def test_t03_file_size_target_and_self_fail(self):
+        m = load_render()
         size = ENTRY.stat().st_size
         print(f"\nentry.png size: {size} bytes "
-              f"(gate {MAX_BYTES}, v9 target < 91732)")
-        self.assertLessEqual(size, MAX_BYTES)
-        if size >= 150000:
-            print("WARNING: >= 150000 bytes - cut palette/scenes, not fonts")
+              f"(gate {MAX_BYTES}, v11 target <= {m.SIZE_TARGET}, "
+              f"self-fail > {m.SIZE_SELF_FAIL}, v10 83467)")
+        self.assertEqual(m.SIZE_TARGET, 110000)
+        self.assertEqual(m.SIZE_SELF_FAIL, 180000)
+        self.assertLessEqual(size, m.SIZE_SELF_FAIL,
+                             "over v11 self-fail size: cut palette/scenes")
+        self.assertLessEqual(size, m.SIZE_TARGET,
+                             "over v11 size target: requantize to 48")
+        self.assertIn(m.QUANT_COLORS, (64, 48))
 
-    def test_downscale_dimensions(self):
+    def test_t04_downscale_dimensions(self):
         from PIL import Image
         img = Image.open(ENTRY)
-        for width in (768, 300):
+        for width in (768, 480, 300):
             small = img.resize((width, width))
             self.assertEqual(small.size, (width, width))
 
 
 class ProgramTest(unittest.TestCase):
+    """T02/T30: the grader-facing program contract."""
+
     def run_main(self, out_dir):
         env = dict(os.environ, MAKEFUN_OUTPUT_DIR=str(out_dir))
         return subprocess.run(["node", str(MAIN)], env=env,
                               capture_output=True, text=True, timeout=60)
 
-    def test_two_runs_are_byte_identical(self):
+    def test_t02_two_runs_are_byte_identical(self):
         with tempfile.TemporaryDirectory() as tmp:
             first = Path(tmp) / "first"
             second = Path(tmp) / "second"
@@ -129,7 +143,7 @@ class ProgramTest(unittest.TestCase):
             self.assertEqual(sha256(first / "entry.png"), sha256(ENTRY))
             self.assertEqual(sha256(second / "entry.png"), sha256(ENTRY))
 
-    def test_mounted_output_dir_does_not_error(self):
+    def test_t02_mounted_output_dir_does_not_error(self):
         # The grader mounts /output as a volume; removing the directory
         # itself would fail with EBUSY. Reproduce that mount here.
         script = (
@@ -148,12 +162,12 @@ class ProgramTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(sha256(ENTRY), result.stdout)
 
-    def test_main_never_removes_output_dir(self):
+    def test_t02_main_never_removes_output_dir(self):
         source = MAIN.read_text()
         self.assertNotIn("rmSync", source)
         self.assertNotIn("rmdir", source)
 
-    def test_main_imports_only_node_stdlib(self):
+    def test_t02_main_imports_only_node_stdlib(self):
         for line in MAIN.read_text().splitlines():
             stripped = line.strip()
             if stripped.startswith("import ") and " from " in stripped:
@@ -164,7 +178,7 @@ class ProgramTest(unittest.TestCase):
 
 EXPECTED_REGIONS = {
     "EUROPE": 2, "E.ASIA": 3, "S.ASIA": 3, "LATAM": 1, "M.EAST": 4,
-    "N.AMERICA": 7, "GLOBAL": 4, "AFRICA": 3, "SE.ASIA": 2, "OCEANIA": 2,
+    "N.AMERICA": 7, "GLOBAL": 3, "AFRICA": 4, "SE.ASIA": 2, "OCEANIA": 2,
 }
 PANEL_REGIONS = {"EUROPE", "E.ASIA", "S.ASIA", "LATAM", "M.EAST",
                  "N.AMERICA", "GLOBAL"}
@@ -178,8 +192,8 @@ def extract_numbers(text):
     return found
 
 
-class DataTestV10(unittest.TestCase):
-    """PLAN v10 section 7: 31 stories, 11 panels, 20 ALSO, 11 scenes."""
+class DataTestV11(unittest.TestCase):
+    """PLAN v11 T05-T26: data honesty, measured fits, charts, layout."""
 
     @classmethod
     def setUpClass(cls):
@@ -187,20 +201,37 @@ class DataTestV10(unittest.TestCase):
         from PIL import Image, ImageDraw
         cls.draw = ImageDraw.Draw(Image.new("RGB", (8, 8)))
 
-    # -- counts and numbering -------------------------------------------
-    def test_counts_31_stories(self):
+    def _font(self, path, size):
+        from PIL import ImageFont
+        return ImageFont.truetype(path, size)
+
+    # -- T05 counts and numbering ---------------------------------------
+    def test_t05_counts_31_stories(self):
         self.assertEqual(len(self.mod.PANELS), 11)
         self.assertEqual(len(self.mod.ALSO), 20)
         self.assertEqual(len(self.mod.PANELS) + len(self.mod.ALSO), 31)
 
-    def test_numbering_panels_1_11_also_12_31(self):
+    def test_t05_numbering_panels_1_11_also_12_31(self):
         self.assertEqual([p["n"] for p in self.mod.PANELS],
                          list(range(1, 12)))
         self.assertEqual([r["n"] for r in self.mod.ALSO],
                          list(range(12, 32)))
 
-    # -- regions ---------------------------------------------------------
-    def test_ten_regions_counts_match_strip(self):
+    def test_t05_panel_order_and_scenes(self):
+        scenes = [p["scene"] for p in self.mod.PANELS]
+        self.assertEqual(scenes, ["kyiv-hero", "climate-gauge",
+                                  "delhi-bars", "kim-train",
+                                  "nepal-flood", "haiti-ship",
+                                  "riyadh-tower", "huang-chip",
+                                  "clipper-earth", "gaza-tents",
+                                  "eastchina-patrol"])
+        for p in self.mod.PANELS[0:3]:
+            self.assertTrue(p["why"].strip(), f"lead {p['n']} WHY empty")
+        for p in self.mod.PANELS[3:]:
+            self.assertEqual(p["why"], "", f"panel {p['n']} WHY must be empty")
+
+    # -- T06 regions ------------------------------------------------------
+    def test_t06_ten_regions_counts_match_strip(self):
         counts = {}
         for p in self.mod.PANELS:
             counts[p["region"]] = counts.get(p["region"], 0) + 1
@@ -208,32 +239,32 @@ class DataTestV10(unittest.TestCase):
             counts[r["region"]] = counts.get(r["region"], 0) + 1
         self.assertEqual(counts, EXPECTED_REGIONS)
         for region, count in EXPECTED_REGIONS.items():
-            self.assertIn(f"{region} {count}", self.mod.STRIP_LINE1,
-                          f"strip missing {region} {count}")
+            self.assertIn(f"{region} {count}", self.mod.REGION_LINE,
+                          f"region line missing {region} {count}")
 
-    def test_no_region_over_30_percent(self):
+    def test_t06_no_region_over_30_percent(self):
         total = len(self.mod.PANELS) + len(self.mod.ALSO)
         for region, count in EXPECTED_REGIONS.items():
             self.assertLessEqual(count / total, 0.30,
                                  f"{region} {count}/{total} over 30%")
 
-    def test_panel_regions_cover_seven(self):
+    def test_t06_panel_regions_cover_seven(self):
         self.assertEqual({p["region"] for p in self.mod.PANELS},
                          PANEL_REGIONS)
 
-    # -- pegs and day tokens ---------------------------------------------
-    def test_peg_counts_today16_update15(self):
+    # -- T07 pegs and day tokens -------------------------------------------
+    def test_t07_peg_counts_today16_update15(self):
         pegs = [p["peg"] for p in self.mod.PANELS] + \
                [r["peg"] for r in self.mod.ALSO]
         self.assertEqual(pegs.count("TODAY"), 16)
         self.assertEqual(pegs.count("UPDATE"), 15)
 
-    def test_also_blocks_today_then_update(self):
+    def test_t07_also_blocks_today_then_update(self):
         for r in self.mod.ALSO:
             want = "TODAY" if r["n"] <= 21 else "UPDATE"
             self.assertEqual(r["peg"], want, f"ALSO {r['n']} block peg")
 
-    def test_every_headline_carries_a_day_token(self):
+    def test_t07_every_headline_carries_a_day_token(self):
         for p in self.mod.PANELS:
             self.assertTrue(any(t in p["head"] for t in DAY_TOKENS),
                             f"panel {p['n']} head lacks day token")
@@ -241,7 +272,7 @@ class DataTestV10(unittest.TestCase):
             self.assertTrue(any(t in r["head"] for t in DAY_TOKENS),
                             f"ALSO {r['n']} head lacks day token")
 
-    def test_today_heads_name_thursday(self):
+    def test_t07_today_heads_name_thursday(self):
         for p in self.mod.PANELS:
             if p["peg"] == "TODAY":
                 self.assertIn("Thu", p["head"], f"panel {p['n']}")
@@ -249,7 +280,7 @@ class DataTestV10(unittest.TestCase):
             if r["peg"] == "TODAY":
                 self.assertIn("Thu", r["head"], f"ALSO {r['n']}")
 
-    def test_update_panels_name_thu_development_or_wed(self):
+    def test_t07_update_panels_name_thu_development_or_wed(self):
         for p in self.mod.PANELS:
             if p["peg"] == "UPDATE":
                 self.assertTrue(
@@ -257,21 +288,28 @@ class DataTestV10(unittest.TestCase):
                     or "Wed" in p["head"],
                     f"UPDATE panel {p['n']} names no Thu development/Wed")
 
-    # -- Kyiv isolation ----------------------------------------------------
-    def test_kyiv_wednesday_toll_only_in_date_check(self):
+    # -- T08 Kyiv isolation + corrections K-1/K-2 ----------------------------
+    def test_t08_kyiv_wednesday_toll_only_in_date_check(self):
         kyiv = self.mod.PANELS[0]
         for field in ("head", "facts", "why"):
             self.assertNotIn("25", kyiv[field],
                              f"Wednesday 25 leaked into Kyiv {field}")
         self.assertIn("25", self.mod.DATE_CHECK)
 
-    def test_kyiv_facts_label_city_and_region_scope(self):
+    def test_t08_kyiv_facts_label_city_and_region_scope(self):
         facts = self.mod.PANELS[0]["facts"]
         self.assertIn("City:", facts)
         self.assertIn("Region:", facts)
+        self.assertNotIn("(Fastiv)", facts, "K-2: (Fastiv) must be gone")
 
-    # -- sources and status chips ------------------------------------------
-    def test_every_story_has_src_and_valid_chip(self):
+    def test_t08_kyiv_why_is_third_straight_day(self):
+        self.assertEqual(self.mod.PANELS[0]["why"],
+                         "Third straight day of strikes on the capital.")
+        self.assertEqual(self.mod.PANELS[0]["head"],
+                         "Kyiv strikes kill 5 Thu; 36 hurt")
+
+    # -- T09 sources and status chips -----------------------------------------
+    def test_t09_every_story_has_src_and_valid_chip(self):
         allowed = {"CONFIRMED", "REPORTED", "CLAIM"}
         for p in self.mod.PANELS:
             self.assertTrue(p["src"], f"panel {p['n']} missing src")
@@ -282,7 +320,7 @@ class DataTestV10(unittest.TestCase):
             self.assertIn(r["chip"], allowed, f"ALSO {r['n']} chip")
             self.assertIn(r["peg"], {"TODAY", "UPDATE"})
 
-    def test_claim_rows_attribute_in_headline(self):
+    def test_t09_claim_rows_attribute_in_headline(self):
         for r in self.mod.ALSO:
             if r["chip"] == "CLAIM":
                 self.assertIn("says", r["head"], f"ALSO {r['n']} CLAIM")
@@ -290,67 +328,184 @@ class DataTestV10(unittest.TestCase):
             if p["chip"] == "CLAIM":
                 self.assertIn("says", p["head"], f"panel {p['n']} CLAIM")
 
-    def test_november_is_preliminary_reported(self):
-        nov = [p for p in self.mod.PANELS if p["scene"] == "november"][0]
+    # -- T10 lead wording corrections -----------------------------------------
+    def test_t10_november_is_preliminary_reported(self):
+        nov = self.mod.PANELS[1]
         self.assertEqual(nov["chip"], "REPORTED")
         self.assertIn("Preliminary", nov["facts"])
         self.assertIn("(Wed data)", nov["head"])
+        self.assertEqual(nov["why"],
+                         "One hot month is not the Paris limit.")
 
-    def test_mauritania_disputed_toll_attributed(self):
+    def test_t10_delhi_why_eyed_for_2029(self):
+        self.assertEqual(self.mod.PANELS[2]["why"],
+                         "33% women's seats eyed for 2029 election.")
+
+    def test_t10_nepal_facts_name_19_countries(self):
+        self.assertIn("19 countries", self.mod.PANELS[4]["facts"])
+
+    def test_t10_huang_headline_chip_computers(self):
+        self.assertIn("chip computers", self.mod.PANELS[7]["head"])
+
+    # -- T11 Session B locked rows ---------------------------------------------
+    def test_t11_row22_mauritania_wed_reported(self):
         row = [r for r in self.mod.ALSO if r["n"] == 22][0]
         self.assertEqual(row["src"], "IOM")
-        self.assertIn("feared", row["head"])
         self.assertEqual(row["chip"], "REPORTED")
+        self.assertTrue(row["head"].startswith("Wed:"))
+        self.assertIn("feared", row["head"])
+        self.assertIn("28 Nov", row["head"])
 
-    def test_haiti_headline_attributes_bukele(self):
-        haiti = [p for p in self.mod.PANELS if p["scene"] == "haiti"][0]
+    def test_t11_row25_horn_of_africa_un_wed(self):
+        row = [r for r in self.mod.ALSO if r["n"] == 25][0]
+        self.assertEqual(row["region"], "AFRICA")
+        self.assertEqual(row["place"], "HORN OF AFRICA")
+        self.assertTrue(row["head"].startswith("UN Wed:"))
+        self.assertEqual(row["src"], "UN News")
+
+    def test_t11_row28_kremlin_confrontational(self):
+        row = [r for r in self.mod.ALSO if r["n"] == 28][0]
+        self.assertEqual(row["chip"], "REPORTED")
+        self.assertEqual(row["head"], "Kremlin Thu confrontational")
+
+    def test_t11_row29_nigeria_reported_chip(self):
+        row = [r for r in self.mod.ALSO if r["n"] == 29][0]
+        self.assertEqual(row["chip"], "REPORTED", "K-18 chip correction")
+
+    def test_t11_row21_sindarov_score_named(self):
+        row = [r for r in self.mod.ALSO if r["n"] == 21][0]
+        self.assertEqual(row["head"], "Game 8 draw Thu; Sindarov 5-3")
+
+    def test_t11_haiti_headline_attributes_bukele(self):
+        haiti = self.mod.PANELS[5]
         self.assertEqual(haiti["chip"], "REPORTED")
         self.assertTrue(haiti["head"].startswith("Bukele Thu:"))
+        self.assertIn("Bukele:", haiti["facts"])
 
-    # -- numbers allowlist ---------------------------------------------------
-    def test_every_number_allowlisted_with_source(self):
+    # -- T12 DATE CHECK + placeholders -------------------------------------------
+    def test_t12_date_check_contents(self):
+        dc = self.mod.DATE_CHECK
+        for needle in ("Wed 2 Dec", "Tue 1 Dec", "25", "Pope",
+                       "Cape Town", "Paraguay", "UN Lebanon",
+                       "RBA Tue 8 Dec"):
+            self.assertIn(needle, dc)
+        self.assertNotIn("mourning", dc)
+
+    def test_t12_no_placeholder_text(self):
         texts = []
         for p in self.mod.PANELS:
-            texts += [p["head"], p["facts"], p["why"]]
+            texts += [p["head"], p["facts"], p["why"], p["src"], p["place"]]
+            self.assertTrue(p["head"].strip())
+            self.assertTrue(p["facts"].strip())
         for r in self.mod.ALSO:
-            texts.append(r["head"])
-        texts += [self.mod.DATE_CHECK, self.mod.STRIP_LINE1,
-                  self.mod.STRIP_LINE2, self.mod.SUBTITLE,
-                  self.mod.FOOTER1, self.mod.FOOTER2,
-                  self.mod.MAP_NOTE1, self.mod.MAP_NOTE2]
-        texts += [f"{num} {label}" for num, label in self.mod.CHIPS]
-        allowed = self.mod.NUMBER_SOURCES
-        for text in texts:
+            texts += [r["head"], r["src"], r["place"]]
+            self.assertTrue(r["head"].strip())
+        texts += [self.mod.DATE_CHECK, self.mod.FOOTER1, self.mod.FOOTER2,
+                  self.mod.TIMELINE, self.mod.REGION_LINE]
+        for t in texts:
+            for bad in ("TODO", "Lorem", "XXX", "TBD"):
+                self.assertNotIn(bad, t)
+
+    # -- T13 word budgets ---------------------------------------------------------
+    def test_t13_word_budgets(self):
+        m = self.mod
+        for p in m.PANELS[0:3]:
+            self.assertLessEqual(len(p["head"]), 34, f"lead {p['n']} head")
+            self.assertLessEqual(len(p["facts"]), 64, f"lead {p['n']} facts")
+            self.assertLessEqual(len(p["why"]), 46, f"lead {p['n']} why")
+        for p in m.PANELS[3:]:
+            self.assertLessEqual(len(p["head"]), 36, f"panel {p['n']} head")
+            self.assertLessEqual(len(p["facts"]), 62, f"panel {p['n']} facts")
+        for r in m.ALSO:
+            self.assertLessEqual(len(r["head"]), 31, f"ALSO {r['n']} head")
+
+    # -- T14 number allowlist over every printed text ------------------------------
+    def _printed_texts(self):
+        m = self.mod
+        texts = [m.DATE_TEXT, m.BADGE_TEXT, m.TIMELINE, m.REGION_LINE,
+                 m.DATE_CHECK, m.FOOTER1, m.FOOTER2, m.MAP_TITLE,
+                 m.MAP_NOTE1, m.MAP_BADGE_TEXT, m.ALSO_HEADER, m.ALSO_NOTE]
+        texts += list(m.STRIP_TITLE_LINES)
+        for s in m.STATS:
+            texts += [s["num"], s["label"], s["src"]]
+        for p in m.PANELS:
+            texts += [p["head"], p["facts"], p["why"],
+                      f"{p['region']}·{p['place']} {p['peg']}",
+                      f"{p['src']} {p['chip']}"]
+        texts += list(m.CHART_TEXTS)
+        return texts
+
+    def test_t14_every_number_allowlisted_with_source(self):
+        m = self.mod
+        allowed = m.NUMBER_SOURCES
+        for text in self._printed_texts():
             for num in extract_numbers(text):
                 self.assertIn(num, allowed,
                               f"number {num} in {text!r} not allowlisted")
                 self.assertTrue(allowed[num],
                                 f"number {num} has no source note")
+        # ALSO rows: first token is the structural story ordinal,
+        # verified against the story number; the rest is allowlisted.
+        for r in m.ALSO:
+            row = f"{r['n']} {r['place']} {r['head']} · {r['src']}"
+            if r["chip"] != "CONFIRMED":
+                row += f" {r['chip']}"
+            toks = extract_numbers(row)
+            self.assertEqual(toks[0], str(r["n"]),
+                             f"ALSO {r['n']} ordinal token")
+            for num in toks[1:]:
+                self.assertIn(num, allowed,
+                              f"number {num} in ALSO {r['n']} row")
+        # Panel strip ordinals are structural too.
+        for p in m.PANELS:
+            toks = extract_numbers(f"{p['n']} {p['region']}·{p['place']}")
+            self.assertEqual(toks, [str(p["n"])],
+                             f"panel {p['n']} strip ordinal")
 
-    # -- measured overflow (hard failure, no silent truncation) -------------
-    def _font(self, path, size):
-        from PIL import ImageFont
-        return ImageFont.truetype(path, size)
-
-    def test_font_size_targets(self):
-        # v10 update (K11): the three lead cards are now equal width
-        # (328px), so the Kyiv-only 30px headline floor is replaced by
-        # one uniform lead floor of 26px, measured to fit two lines in
-        # the 314px lead text width (PLAN section 3.1). All other
-        # floors are unchanged from v9.
+    def test_t14_required_keys_and_850_sourced_not_printed(self):
         m = self.mod
-        self.assertGreaterEqual(m.SIZE_DATE, 48)
-        self.assertGreaterEqual(m.SIZE_LEAD_HEAD, 26)
-        self.assertGreaterEqual(m.SIZE_PANEL_HEAD, 21)
-        self.assertGreaterEqual(m.SIZE_FACT, 13)
-        self.assertGreaterEqual(m.SIZE_WHY, 12)
-        self.assertGreaterEqual(m.SIZE_STRIP, 14)
-        self.assertGreaterEqual(m.SIZE_ALSO, 13)
-        self.assertGreaterEqual(m.SIZE_ALSO_TAIL, 11)
-        self.assertGreaterEqual(m.SIZE_DATECHECK, 12)
-        self.assertGreaterEqual(m.SIZE_FOOTER, 11)
+        for key in ("19", "2029", "850", "0", "2.5", "2.00", "12", "21", "22"):
+            self.assertIn(key, m.NUMBER_SOURCES, f"missing key {key}")
+            self.assertTrue(m.NUMBER_SOURCES[key])
+        printed = [tok for t in self._printed_texts()
+                   for tok in extract_numbers(t)]
+        for r in m.ALSO:
+            printed += extract_numbers(r["head"])
+        self.assertNotIn("850", printed, "850 is sourced but never printed")
+        self.assertIn("1850", printed)
 
-    def test_wrap_strict_raises_on_overflow(self):
+    def test_t14_number_extraction_examples(self):
+        self.assertEqual(
+            extract_numbers("20,000+ tents, 3,915 declared"),
+            ["20000", "3915"])
+        self.assertEqual(extract_numbers("+2.05°C"), ["2.05"])
+        self.assertEqual(extract_numbers("01:59"), ["01:59"])
+        self.assertEqual(extract_numbers("H-6"), ["6"])
+        for num in ("20000", "3915", "2.05", "01:59", "6"):
+            self.assertIn(num, self.mod.NUMBER_SOURCES)
+
+    # -- T15 font floors ------------------------------------------------------------
+    def test_t15_font_size_floors(self):
+        m = self.mod
+        floors = {
+            "SIZE_DATE": 48, "SIZE_BADGE": 14, "SIZE_NUM": 25,
+            "SIZE_STRIP_TITLE": 12, "SIZE_STAT_LABEL": 11,
+            "SIZE_STAT_SRC": 10.5, "SIZE_HERO_HEAD": 31,
+            "SIZE_STACK_HEAD": 24, "SIZE_PANEL_HEAD": 21,
+            "SIZE_FACT_HERO": 16, "SIZE_FACT_STACK": 14,
+            "SIZE_FACT": 13.5, "SIZE_WHY_HERO": 15, "SIZE_WHY": 14,
+            "SIZE_PANEL_STRIP": 12, "SIZE_ALSO": 13,
+            "SIZE_TIMELINE": 12.5, "SIZE_REGION_LINE": 12,
+            "SIZE_DATECHECK": 13, "SIZE_FOOTER": 12,
+            "SIZE_ALSO_TAIL": 11, "SIZE_PANEL_FOOTER": 11.5,
+            "SIZE_PIN": 11, "SIZE_MAP_TITLE": 12, "SIZE_MAP_NOTE": 11.5,
+            "SIZE_CHART_LABEL": 11, "SIZE_CHART_VALUE": 20,
+        }
+        for name, floor in floors.items():
+            self.assertGreaterEqual(getattr(m, name), floor, name)
+
+    # -- T16 measured fits + wrap_strict hard failures --------------------------------
+    def test_t16_wrap_strict_raises_on_overflow(self):
         f = self._font(self.mod.SERIF_B, 21)
         with self.assertRaises(ValueError):
             self.mod.wrap_strict(self.draw, "a very long headline indeed",
@@ -358,100 +513,248 @@ class DataTestV10(unittest.TestCase):
         lines = self.mod.wrap_strict(self.draw, "short head", f, 400, 2)
         self.assertEqual(lines, ["short head"])
 
-    def test_panel_text_fits_measured(self):
-        # v10 update (K11): all three leads share the 328px card and
-        # its 314px text width (Kyiv's v9 496px card is gone); fact
-        # and WHY geometry follows the locked 264px lead height
-        # (PLAN section 3.1). Medium panels keep the 230px budget.
+    def test_t16_wrap_strict_extremes(self):
+        f = self._font(self.mod.SERIF_B, 21)
+        with self.assertRaises(ValueError):
+            self.mod.wrap_strict(self.draw, "", f, 200, 2)
+        with self.assertRaises(ValueError):
+            self.mod.wrap_strict(self.draw, "   ", f, 200, 2)
+        with self.assertRaises(ValueError):
+            self.mod.wrap_strict(self.draw, "Supercalifragilisticword",
+                                 f, 60, 2)
+        with self.assertRaises(ValueError):
+            self.mod.wrap_strict(self.draw, "word " * 40, f, 226, 2)
+
+    def test_t16_panel_text_fits_measured(self):
         m = self.mod
-        for p in m.PANELS[0:3]:
-            self.assertLessEqual(len(m.wrap_strict(
+        hero = m.PANELS[0]
+        self.assertEqual(len(m.wrap_strict(
+            self.draw, hero["head"], self._font(m.SERIF_B, m.SIZE_HERO_HEAD),
+            m.HERO_TEXT_W, 1)), 1)
+        self.assertEqual(len(m.wrap_strict(
+            self.draw, hero["facts"], self._font(m.SANS_SB, m.SIZE_FACT_HERO),
+            m.HERO_TEXT_W, 1)), 1)
+        self.assertEqual(len(m.wrap_strict(
+            self.draw, hero["why"], self._font(m.SANS_SB, m.SIZE_WHY_HERO),
+            m.HERO_TEXT_W, 1)), 1)
+        for p in m.PANELS[1:3]:
+            self.assertEqual(len(m.wrap_strict(
                 self.draw, p["head"],
-                self._font(m.SERIF_B, m.SIZE_LEAD_HEAD), m.LEAD_TEXT_W, 2)), 2,
-                f"lead {p['n']} head")
-            self.assertLessEqual(len(m.wrap_strict(
+                self._font(m.SERIF_B, m.SIZE_STACK_HEAD),
+                m.STACK_TEXT_W, 1)), 1, f"stack {p['n']} head")
+            self.assertEqual(len(m.wrap_strict(
                 self.draw, p["facts"],
-                self._font(m.SANS_SB, m.SIZE_FACT), m.LEAD_TEXT_W, 2)), 2,
-                f"lead {p['n']} facts")
-            self.assertLessEqual(len(m.wrap_strict(
-                self.draw, p["why"],
-                self._font(m.SANS_SB, m.SIZE_WHY), m.LEAD_TEXT_W, 1)), 1,
-                f"lead {p['n']} why")
+                self._font(m.SANS_SB, m.SIZE_FACT_STACK),
+                m.STACK_TEXT_W, 1)), 1, f"stack {p['n']} facts")
+            self.assertEqual(len(m.wrap_strict(
+                self.draw, p["why"], self._font(m.SANS_SB, m.SIZE_WHY),
+                m.STACK_TEXT_W, 1)), 1, f"stack {p['n']} why")
         for p in m.PANELS[3:]:
             self.assertLessEqual(len(m.wrap_strict(
                 self.draw, p["head"],
-                self._font(m.SERIF_B, m.SIZE_PANEL_HEAD), m.PANEL_TEXT_W, 2)), 2,
-                f"panel {p['n']} head")
+                self._font(m.SERIF_B, m.SIZE_PANEL_HEAD),
+                m.PANEL_TEXT_W, 2)), 2, f"panel {p['n']} head")
             self.assertLessEqual(len(m.wrap_strict(
-                self.draw, p["facts"],
-                self._font(m.SANS_SB, m.SIZE_FACT), m.PANEL_TEXT_W, 2)), 2,
-                f"panel {p['n']} facts")
+                self.draw, p["facts"], self._font(m.SANS_SB, m.SIZE_FACT),
+                m.PANEL_TEXT_W, 2)), 2, f"panel {p['n']} facts")
 
-    def test_also_rows_fit_column_measured(self):
+    def _also_row_width(self, r):
         m = self.mod
         fb = self._font(m.SANS_B, m.SIZE_ALSO)
         fs = self._font(m.SANS_SB, m.SIZE_ALSO)
         ft = self._font(m.SANS_SB, m.SIZE_ALSO_TAIL)
         ftb = self._font(m.SANS_B, m.SIZE_ALSO_TAIL)
-        for r in m.ALSO:
-            w = m.text_w(self.draw, f"{r['n']} {r['place']} ", fb)
-            w += m.text_w(self.draw, r["head"], fs)
-            w += m.text_w(self.draw, f" · {r['src']}", ft)
-            if r["chip"] != "CONFIRMED":
-                w += m.text_w(self.draw, f" {r['chip']}", ftb)
-            self.assertLessEqual(w, m.ALSO_COL_W,
-                                 f"ALSO {r['n']} row {w:.0f}px")
+        w = m.text_w(self.draw, f"{r['n']} {r['place']} ", fb)
+        w += m.text_w(self.draw, r["head"], fs)
+        w += m.text_w(self.draw, f" · {r['src']}", ft)
+        if r["chip"] != "CONFIRMED":
+            w += m.text_w(self.draw, f" {r['chip']}", ftb)
+        return w
 
-    def test_strips_footer_datecheck_fit_measured(self):
+    def test_t16_also_rows_fit_columns_measured(self):
         m = self.mod
-        fs = self._font(m.SANS_B, m.SIZE_STRIP)
-        self.assertLessEqual(m.text_w(self.draw, m.STRIP_LINE1, fs), 1000)
-        self.assertLessEqual(m.text_w(self.draw, m.STRIP_LINE2, fs), 1000)
+        for r in m.ALSO:
+            budget = m.ALSO_COL1_W if r["n"] <= 21 else m.ALSO_COL2_W
+            w = self._also_row_width(r)
+            self.assertLessEqual(w, budget,
+                                 f"ALSO {r['n']} row {w:.0f}px > {budget}")
+
+    def test_t16_strip_datecheck_footer_fit_measured(self):
+        m = self.mod
+        fnum = self._font(m.SANS_B, m.SIZE_NUM)
+        flab = self._font(m.SANS_B, m.SIZE_STAT_LABEL)
+        fsrc = self._font(m.SANS_SB, m.SIZE_STAT_SRC)
+        for s in m.STATS:
+            need = m.text_w(self.draw, s["num"], fnum) + 6 + max(
+                m.text_w(self.draw, s["label"], flab),
+                m.text_w(self.draw, s["src"], fsrc))
+            self.assertLessEqual(need, s["w"],
+                                 f"stat {s['num']} needs {need:.0f}px")
+        last = m.STATS[-1]
+        self.assertLessEqual(last["x"] + last["w"], 1008)
+        ftl = self._font(m.SANS_SB, m.SIZE_TIMELINE)
+        self.assertLessEqual(m.text_w(self.draw, m.TIMELINE, ftl), 992)
+        frg = self._font(m.SANS_B, m.SIZE_REGION_LINE)
+        self.assertLessEqual(m.text_w(self.draw, m.REGION_LINE, frg), 992)
         fdate = self._font(m.SERIF_B, m.SIZE_DATE)
         self.assertLessEqual(
-            m.text_w(self.draw, "THURSDAY, 3 DECEMBER 2026", fdate), 1000)
-        fsub = self._font(m.SANS_SB, m.SIZE_SUBTITLE)
-        self.assertLessEqual(m.text_w(self.draw, m.SUBTITLE, fsub), 640)
+            m.text_w(self.draw, m.DATE_TEXT, fdate), m.BADGE_X0 - 16)
+        fbadge = self._font(m.SANS_B, m.SIZE_BADGE)
+        self.assertLessEqual(m.text_w(self.draw, m.BADGE_TEXT, fbadge), 190)
         fdc = self._font(m.SANS_SB, m.SIZE_DATECHECK)
-        self.assertLessEqual(len(m.wrap_strict(
+        self.assertEqual(len(m.wrap_strict(
             self.draw, m.DATE_CHECK, fdc, 976, 2)), 2)
         ff = self._font(m.SANS_R, m.SIZE_FOOTER)
         self.assertLessEqual(m.text_w(self.draw, m.FOOTER1, ff), 1000)
         self.assertLessEqual(m.text_w(self.draw, m.FOOTER2, ff), 1000)
-        fnum = self._font(m.SANS_B, m.SIZE_CHIP_NUM)
-        flab = self._font(m.SANS_B, m.SIZE_CHIP_LABEL)
-        for num, label in m.CHIPS:
-            w = m.text_w(self.draw, num, fnum) + 4 + \
-                m.text_w(self.draw, label, flab)
-            self.assertLessEqual(w, 158, f"chip {num} {label} {w:.0f}px")
-        # v10 update (K11): strip budgets follow the new card widths
-        # (lead 328px -> 314px strip budget, medium 244px -> 232px);
-        # DATE CHECK stays two lines inside its 34px box.
+
+    def test_t16_panel_strip_fits_measured(self):
+        m = self.mod
         fstrip = self._font(m.SANS_B, m.SIZE_PANEL_STRIP)
         for p in m.PANELS:
-            budget = 314 if p["n"] <= 3 else 232
+            budget = 230 if p["n"] >= 4 else 480
             left = f"{p['n']} {p['region']}·{p['place']}"
             w = m.text_w(self.draw, left, fstrip) + 12 + \
                 m.text_w(self.draw, p["peg"], fstrip)
             self.assertLessEqual(w, budget,
                                  f"panel strip {p['n']} {w:.0f}px")
 
-    # -- scenes and pins ------------------------------------------------------
-    def test_eleven_distinct_scenes(self):
-        scenes = [p["scene"] for p in self.mod.PANELS]
-        self.assertEqual(len(set(scenes)), 11, f"scenes: {scenes}")
+    # -- T17 ink never clipped or overlapping -------------------------------------------
+    def _ink(self, xy, text, font):
+        return self.draw.textbbox(xy, text, font=font)
 
-    def test_pins_present_and_not_overlapping(self):
-        # v10 update (K11/K8): renumbering moves the GLOBAL badge to
-        # pin 2 and Clipper to geo pin 9 (0.40, 0.55); Gaza and Riyadh
-        # shift slightly because the map inner area shrinks from
-        # 236x150 to 236x122 and the pin radius from 11 to 10, so the
-        # centre-distance floor moves 23px -> 21px (measured minimum
-        # 21.57px, PLAN section 3.3).
+    def test_t17_masthead_date_ink_within_60(self):
+        m = self.mod
+        box = self._ink((16, 0), m.DATE_TEXT,
+                        self._font(m.SERIF_B, m.SIZE_DATE))
+        self.assertLessEqual(box[3], 60, f"date ink ends {box[3]}")
+
+    def test_t17_strip_ink_rows_do_not_overlap(self):
+        m = self.mod
+        y0 = m.STRIP_Y
+        s1 = self._ink((m.STATS[0]["x"], y0 + m.NUM_DY), m.STATS[0]["num"],
+                       self._font(m.SANS_B, m.SIZE_NUM))
+        s2 = self._ink((16, y0 + m.TIMELINE_DY), m.TIMELINE,
+                       self._font(m.SANS_SB, m.SIZE_TIMELINE))
+        s3 = self._ink((16, y0 + m.REGION_DY), m.REGION_LINE,
+                       self._font(m.SANS_B, m.SIZE_REGION_LINE))
+        self.assertLessEqual(s1[3], s2[1], "S1 ink overlaps timeline")
+        self.assertLessEqual(s2[3], s3[1], "timeline ink overlaps region")
+        self.assertLessEqual(s3[3] - y0, 70, "region ink past strip")
+
+    def test_t17_datecheck_and_footer_ink_within_zones(self):
+        m = self.mod
+        fdc = self._font(m.SANS_SB, m.SIZE_DATECHECK)
+        lines = m.wrap_strict(self.draw, m.DATE_CHECK, fdc, 976, 2)
+        box = self._ink((28, m.DATECHECK_Y0 + m.DATECHECK_DYS[1]),
+                        lines[1], fdc)
+        self.assertLessEqual(box[3] - m.DATECHECK_Y0, 35,
+                             "DATE CHECK ink clipped")
+        ff = self._font(m.SANS_R, m.SIZE_FOOTER)
+        fbox = self._ink((16, m.FOOTER_Y0 + m.FOOTER_DYS[1]), m.FOOTER2, ff)
+        self.assertLessEqual(fbox[3] - m.FOOTER_Y0, 32,
+                             "footer ink past page edge")
+
+    def test_t17_also_last_row_and_panel_footer_ink(self):
+        m = self.mod
+        fb = self._font(m.SANS_B, m.SIZE_ALSO)
+        y_last = m.MAP_Y + m.ALSO_ROW_DY0 + 9 * m.ALSO_PITCH
+        box = self._ink((m.ALSO_X, y_last), "21 GLOBAL ", fb)
+        self.assertLessEqual(box[3] - m.MAP_Y, 177,
+                             "last ALSO row ink clipped")
+        ffoot = self._font(m.SANS_B, m.SIZE_PANEL_FOOTER)
+        for h in (m.LEAD_H, m.STACK_H, m.PANEL_H):
+            box = self._ink((0, h - m.PANEL_FOOTER_DY), "CONFIRMED", ffoot)
+            self.assertLessEqual(box[3], h, f"panel footer ink past {h}")
+
+    # -- T18-T20 honest charts -------------------------------------------------------------
+    def test_t18_climate_gauge_horizontal_geometry(self):
+        m = self.mod
+        g = m.CLIMATE_GAUGE
+        self.assertEqual(g["threshold"], 2.00)
+        self.assertEqual(g["value"], 2.05)
+        self.assertEqual(g["scale_max"], 2.5)
+        self.assertEqual(g["plot_w"], 330)
+        self.assertGreater(m.gauge_x(2.05, 330, 2.5), m.gauge_x(2.00, 330, 2.5))
+        self.assertAlmostEqual(
+            m.gauge_x(2.05, 330, 2.5) - m.gauge_x(2.00, 330, 2.5),
+            330 * 0.05 / 2.5, delta=1)
+        self.assertEqual(g["value_label"], "+2.05°C")
+        self.assertEqual(g["threshold_label"], "2.00 threshold")
+        self.assertEqual(g["baseline_label"], "°C vs 1850–1900")
+        self.assertEqual(g["zero_label"], "0")
+        self.assertEqual(g["max_label"], "2.5")
+        with self.assertRaises(ValueError):
+            m.gauge_x(2.6, 330, 2.5)
+        with self.assertRaises(ValueError):
+            m.gauge_x(-0.1, 330, 2.5)
+
+    def test_t19_delhi_bars_horizontal_proportional(self):
+        m = self.mod
+        chart = m.DELHI_CHART
+        self.assertEqual(chart["values"], (177, 65))
+        self.assertEqual(chart["plot_w"], 270)
+        self.assertEqual(m.bar_w(177, 177, 270), 270)
+        self.assertAlmostEqual(m.bar_w(65, 177, 270), 270 * 65 / 177,
+                               delta=1)
+        self.assertEqual(chart["labels"], ("177", "65"))
+        self.assertFalse(chart.get("caption"), "caption was dropped in v11")
+        with self.assertRaises(ValueError):
+            m.bar_w(-5, 177, 270)
+
+    def test_t20_nepal_bar_sum_proportional_label_fits(self):
+        m = self.mod
+        bar = m.NEPAL_BAR
+        self.assertEqual(bar["parts"], (3292, 623))
+        self.assertEqual(3292 + 623, 3915)
+        self.assertEqual(bar["total"], 3915)
+        self.assertEqual(bar["plot_w"], 214)
+        widths = m.segment_widths(bar["parts"], 214)
+        self.assertAlmostEqual(widths[0], 214 * 3292 / 3915, delta=1)
+        self.assertAlmostEqual(widths[1], 214 * 623 / 3915, delta=1)
+        self.assertEqual(bar["labels"], ("3,292", "623"))
+        fseg = self._font(m.SANS_B, m.SIZE_CHART_LABEL)
+        self.assertGreaterEqual(widths[1],
+                                m.text_w(self.draw, "623", fseg),
+                                "623 segment narrower than its label")
+        with self.assertRaises(ValueError):
+            m.segment_widths((3292, -1), 214)
+        with self.assertRaises(ValueError):
+            m.validate_chart_labels(("", "65"))
+
+    # -- T21 scenes -------------------------------------------------------------------------
+    def test_t21_eleven_scenes_five_elements_each(self):
+        m = self.mod
+        keys = [p["scene"] for p in m.PANELS]
+        self.assertEqual(len(set(keys)), 11)
+        self.assertEqual(set(m.SCENE_SPECS.keys()), set(keys))
+        for key, elements in m.SCENE_SPECS.items():
+            self.assertGreaterEqual(len(elements), 5,
+                                    f"scene {key} has {len(elements)}")
+            for kind, a, b in elements:
+                if kind == "shape":
+                    self.assertGreaterEqual(a, 14, f"{key} shape w {a}")
+                    self.assertGreaterEqual(b, 12, f"{key} shape h {b}")
+                else:
+                    self.assertEqual(kind, "stroke")
+                    self.assertGreaterEqual(a, 3, f"{key} stroke {a}")
+                    self.assertGreaterEqual(b, 24, f"{key} stroke len {b}")
+
+    def test_t21_scene_areas(self):
+        m = self.mod
+        self.assertEqual((m.HERO_TEXT_W, m.HERO_SCENE_H), (476, 158))
+        self.assertGreaterEqual(m.HERO_TEXT_W * m.HERO_SCENE_H, 75000)
+        self.assertEqual((m.STACK_TEXT_W, m.STACK_CHART_H), (476, 36))
+        self.assertEqual((m.PANEL_TEXT_W, m.MED_SCENE_H), (226, 58))
+
+    # -- T22 pins ------------------------------------------------------------------------------
+    def test_t22_pins_present_spaced_and_inside(self):
         m = self.mod
         self.assertEqual(sorted(m.PINS.keys()), list(range(1, 12)))
         self.assertEqual(m.PINS[2][2], "badge")
         self.assertEqual(m.PINS[9], (0.40, 0.55, "geo"))
+        self.assertEqual(m.PINS[1][:2], (0.555, 0.15))
+        self.assertEqual(m.PINS[3][:2], (0.685, 0.60))
         self.assertEqual(m.PIN_R, 10)
         geo = {n: (fx * m.MAP_INNER_W, fy * m.MAP_INNER_H)
                for n, (fx, fy, kind) in m.PINS.items() if kind == "geo"}
@@ -463,200 +766,66 @@ class DataTestV10(unittest.TestCase):
                 dy = geo[a][1] - geo[b][1]
                 dist = (dx * dx + dy * dy) ** 0.5
                 self.assertGreaterEqual(
-                    dist, 21, f"pins {a}-{b} only {dist:.1f}px apart")
-
-    # -- date check and layout --------------------------------------------------
-    def test_date_check_contents(self):
-        dc = self.mod.DATE_CHECK
-        for needle in ("Wed 2 Dec", "Tue 1 Dec", "25", "Pope",
-                       "Cape Town", "Paraguay", "UN Lebanon"):
-            self.assertIn(needle, dc)
-        self.assertNotIn("mourning", dc)
-
-    def test_date_check_box_clear_of_footer(self):
-        self.assertLessEqual(self.mod.DATECHECK_Y1, self.mod.FOOTER_Y0)
-
-    # -- no placeholders ---------------------------------------------------------
-    def test_no_placeholder_text(self):
-        texts = []
-        for p in self.mod.PANELS:
-            texts += [p["head"], p["facts"], p["src"], p["place"]]
-            self.assertTrue(p["head"].strip())
-            self.assertTrue(p["facts"].strip())
-        for r in self.mod.ALSO:
-            texts += [r["head"], r["src"], r["place"]]
-            self.assertTrue(r["head"].strip())
-        texts += [self.mod.DATE_CHECK, self.mod.FOOTER1, self.mod.FOOTER2]
-        for t in texts:
-            for bad in ("TODO", "Lorem", "XXX", "TBD"):
-                self.assertNotIn(bad, t)
-
-    # -- v10 new tests (K11: 11 tests for renumbering, honest charts,
-    #    scene legibility rules, edge cases, and the pixel budget) ------
-    def test_panel_order_v10(self):
-        # New prominence order: 1 Kyiv, 2 Climate, 3 Delhi, 4 Kim,
-        # 5 Nepal, 6 Haiti, 7 Riyadh, 8 Huang, 9 Clipper, 10 Gaza,
-        # 11 East China Sea. All three leads carry a WHY; the climate
-        # WHY is the PLAN section 3.1 wording (v9 left it empty).
-        scenes = [p["scene"] for p in self.mod.PANELS]
-        self.assertEqual(scenes, ["kyiv", "november", "delhi", "kim",
-                                  "nepal", "haiti", "riyadh", "nvidia",
-                                  "clipper", "gaza", "eastchina"])
-        for p in self.mod.PANELS[0:3]:
-            self.assertTrue(p["why"].strip(), f"lead {p['n']} WHY empty")
-        self.assertEqual(self.mod.PANELS[1]["why"],
-                         "Preliminary Wed data; official bulletin pending.")
-
-    def test_pins_match_panels_v10(self):
-        m = self.mod
-        self.assertEqual(m.PINS[2][2], "badge")
-        self.assertEqual(m.PANELS[1]["scene"], "november")
-        self.assertEqual(m.PINS[9], (0.40, 0.55, "geo"))
-        self.assertEqual(m.PANELS[8]["scene"], "clipper")
-        self.assertEqual(m.PINS[10][:2], (0.535, 0.345))
-        self.assertEqual(m.PINS[7][:2], (0.60, 0.515))
+                    dist, 21, f"pins {a}-{b} only {dist:.2f}px apart")
+        for n, (cx, cy) in geo.items():
+            self.assertGreaterEqual(cx, 10, f"pin {n} left edge")
+            self.assertGreaterEqual(cy, 10, f"pin {n} top edge")
+            self.assertLessEqual(cx, m.MAP_INNER_W - 10, f"pin {n} right")
+            self.assertLessEqual(cy, m.MAP_INNER_H - 10, f"pin {n} bottom")
         self.assertIn("9 = Clipper flyby", m.MAP_NOTE1)
-        self.assertTrue(m.MAP_NOTE2.startswith("2 "),
-                        f"MAP_NOTE2: {m.MAP_NOTE2!r}")
 
-    def test_no_850_token(self):
-        # Token-based ban (K4): the opponent's unsourced 850 must not
-        # appear as a number token anywhere on the page; a substring
-        # search would false-positive on the legitimate 1850.
+    # -- T23 pixel budget ------------------------------------------------------------------------
+    def test_t23_pixel_budget_sums_to_1024(self):
         m = self.mod
-        texts = []
-        for p in m.PANELS:
-            texts += [p["head"], p["facts"], p["why"]]
-        texts += [r["head"] for r in m.ALSO]
-        texts += [m.DATE_CHECK, m.STRIP_LINE1, m.STRIP_LINE2,
-                  m.SUBTITLE, m.FOOTER1, m.FOOTER2,
-                  m.MAP_NOTE1, m.MAP_NOTE2]
-        texts += [f"{num} {label}" for num, label in m.CHIPS]
-        texts += list(m.CHART_TEXTS)
-        tokens = [tok for t in texts for tok in extract_numbers(t)]
-        self.assertNotIn("850", tokens)
-        self.assertNotIn("850", m.NUMBER_SOURCES)
-        self.assertIn("1850", tokens)
+        total = (m.MASTHEAD_H + m.STRIP_H + m.GAP_H + m.LEAD_H + m.GAP_H
+                 + m.PANEL_H + m.GAP_H + m.PANEL_H + m.GAP_H + m.MAP_H
+                 + m.GAP_H + m.DATECHECK_H + m.FOOTER_H)
+        self.assertEqual(total, 1024)
+        self.assertEqual((m.MASTHEAD_H, m.STRIP_H, m.LEAD_H, m.PANEL_H,
+                          m.MAP_H, m.DATECHECK_H, m.FOOTER_H),
+                         (62, 70, 272, 172, 178, 36, 32))
+        self.assertLessEqual(m.DATECHECK_Y1, m.FOOTER_Y0)
+        self.assertEqual(16 + m.HERO_W + 8 + m.STACK_W, 1008)
+        self.assertEqual(16 + 4 * m.COL_W + 3 * 8, 1008)
+        self.assertEqual(16 + m.MAP_W + 8 + m.ALSO_COL1_W + 8
+                         + m.ALSO_COL2_W, 1008)
+        self.assertEqual(m.COL_X, [16, 266, 516, 766])
+        hero = (m.HERO_STRIP_H + m.HERO_SCENE_H + m.HERO_GAP1
+                + m.HERO_HEAD_STEP + m.HERO_GAP2 + m.HERO_FACT_STEP
+                + m.HERO_WHY_STEP + m.HERO_FOOTER_H + m.HERO_PAD_B)
+        self.assertEqual(hero, m.LEAD_H)
+        stack = (m.STACK_STRIP_H + m.STACK_CHART_H + m.STACK_GAP1
+                 + m.STACK_HEAD_STEP + m.STACK_GAP2 + m.STACK_FACT_STEP
+                 + m.STACK_WHY_STEP + m.STACK_FOOTER_H)
+        self.assertEqual(stack, m.STACK_H)
+        med = (m.MED_STRIP_H + m.MED_SCENE_H + m.MED_GAP1
+               + 2 * m.MED_HEAD_STEP + m.MED_GAP2 + 2 * m.MED_FACT_STEP
+               + m.MED_FOOTER_H)
+        self.assertEqual(med, m.PANEL_H)
 
-    def test_chart_numbers_allowlisted(self):
-        m = self.mod
-        allowed_chart = {"2.00", "2.05", "177", "65", "3292", "623",
-                         "3915", "1850", "1900"}
-        for text in m.CHART_TEXTS:
-            for num in extract_numbers(text):
-                self.assertIn(num, allowed_chart,
-                              f"chart number {num} in {text!r}")
-                self.assertIn(num, m.NUMBER_SOURCES,
-                              f"chart number {num} not allowlisted")
-        self.assertIn("2.00", m.NUMBER_SOURCES)
-
-    def test_climate_gauge_geometry(self):
-        m = self.mod
-        g = m.CLIMATE_GAUGE
-        self.assertEqual(g["threshold"], 2.00)
-        self.assertEqual(g["value"], 2.05)
-        self.assertEqual(g["scale_max"], 2.5)
-        tick = m.gauge_y(g["threshold"], g["column_h"], g["scale_max"])
-        fill = m.gauge_y(g["value"], g["column_h"], g["scale_max"])
-        self.assertLess(fill, tick, "2.05 fill must sit above the tick")
-        self.assertAlmostEqual(tick - fill, 1.8, delta=0.6)
-        self.assertEqual(g["value_label"], "+2.05°C")
-        self.assertEqual(g["threshold_label"], "2.00 threshold")
-        self.assertEqual(g["baseline_label"], "°C vs 1850–1900")
-        nov = m.PANELS[1]
-        self.assertEqual(nov["src"], "AP")
-        self.assertIn("Preliminary", nov["facts"])
-
-    def test_delhi_bars_proportional(self):
-        m = self.mod
-        chart = m.DELHI_CHART
-        self.assertEqual(chart["values"], (177, 65))
-        h177 = m.bar_h(177, 177, chart["plot_h"])
-        h65 = m.bar_h(65, 177, chart["plot_h"])
-        self.assertEqual(h177, chart["plot_h"])
-        self.assertAlmostEqual(h65, chart["plot_h"] * 65 / 177, delta=1)
-        self.assertEqual(chart["labels"], ("177", "65"))
-        self.assertEqual(chart["caption"], "Rajya Sabha Thu")
-
-    def test_nepal_segments_sum_and_proportional(self):
-        m = self.mod
-        bar = m.NEPAL_BAR
-        self.assertEqual(bar["parts"], (3292, 623))
-        self.assertEqual(3292 + 623, 3915)
-        self.assertEqual(bar["total"], 3915)
-        widths = m.segment_widths(bar["parts"], 220)
-        self.assertAlmostEqual(widths[0], 220 * 3292 / 3915, delta=1)
-        self.assertAlmostEqual(widths[1], 220 * 623 / 3915, delta=1)
-        self.assertEqual(bar["labels"], ("3,292", "623"))
-
-    def test_chart_validation_fails_hard(self):
-        m = self.mod
-        with self.assertRaises(ValueError):
-            m.bar_h(-5, 177, 78)
-        with self.assertRaises(ValueError):
-            m.segment_widths((3292, -1), 220)
-        with self.assertRaises(ValueError):
-            m.validate_chart_labels(("", "65"))
-        with self.assertRaises(ValueError):
-            m.gauge_y(3.0, 90, 2.5)
-
-    def test_scene_heights_and_element_sizes(self):
-        m = self.mod
-        self.assertEqual(m.LEAD_SCENE_H, 118)
-        self.assertGreaterEqual(m.LEAD_SCENE_H / m.LEAD_H, 0.44)
-        self.assertEqual(m.MED_SCENE_H, 72)
-        self.assertGreaterEqual(m.MED_SCENE_H / m.PANEL_H, 0.39)
-        keys = {p["scene"] for p in m.PANELS}
-        self.assertEqual(set(m.SCENE_SPECS.keys()), keys)
-        for key, elements in m.SCENE_SPECS.items():
-            self.assertTrue(elements, f"scene {key} has no spec")
-            for kind, a, b in elements:
-                if kind == "shape":
-                    self.assertGreaterEqual(a, 12, f"{key} shape w {a}")
-                    self.assertGreaterEqual(b, 12, f"{key} shape h {b}")
-                else:
-                    self.assertEqual(kind, "stroke")
-                    self.assertGreaterEqual(a, 3, f"{key} stroke {a}")
-                    self.assertGreaterEqual(b, 20, f"{key} stroke len {b}")
-
-    def test_edge_cases_no_crash(self):
+    # -- T24/T25 edge cases -------------------------------------------------------------------------
+    def test_t24_unknown_scene_grey_no_crash(self):
         from PIL import Image, ImageDraw
-        m = self.mod
-        f = self._font(m.SERIF_B, 21)
-        with self.assertRaises(ValueError):
-            m.wrap_strict(self.draw, "", f, 200, 2)
-        with self.assertRaises(ValueError):
-            m.wrap_strict(self.draw, "word " * 40, f, 200, 2)
         img = Image.new("RGB", (240, 80))
         d = ImageDraw.Draw(img)
-        m.draw_scene(d, "no-such-scene", 4, 4, 232, 72)
-        broken = dict(m.PANELS[0])
+        self.mod.draw_scene(d, "no-such-scene", 4, 4, 232, 72)
+        self.assertEqual(img.getpixel((60, 40)), self.mod.GREY)
+
+    def test_t25_missing_head_key_fails_hard(self):
+        from PIL import Image, ImageDraw
+        img = Image.new("RGB", (520, 300))
+        d = ImageDraw.Draw(img)
+        broken = dict(self.mod.PANELS[0])
         del broken["head"]
         with self.assertRaises(KeyError):
-            m.draw_card(d, broken, 0, 0, 328, 264, 26, 28, 118, True)
-        nums = extract_numbers("20,000+ tents, 3,915 declared")
-        self.assertEqual(nums, ["20000", "3915"])
-        for num in nums:
-            self.assertIn(num, m.NUMBER_SOURCES)
+            self.mod.draw_card(d, broken, 0, 0, "hero")
 
-    def test_layout_budget_and_size_target(self):
-        m = self.mod
-        self.assertEqual(m.LEAD_Y, 124)
-        self.assertEqual(m.LEAD_H, 264)
-        self.assertEqual(m.PANEL_H, 184)
-        self.assertEqual(m.MAP_Y, 768)
-        self.assertEqual(m.MAP_H, 192)
-        self.assertEqual(m.MAP_INNER_H, 122)
-        self.assertEqual(m.DATECHECK_Y1 - m.DATECHECK_Y0, 34)
-        self.assertEqual(m.FOOTER_Y1 - m.FOOTER_Y0, 26)
-        total = (92 + 32 + 264 + 4 + 184 + 4 + 184 + 4 + 192 + 4
-                 + 34 + 26)
-        self.assertEqual(total, 1024)
-        size = ENTRY.stat().st_size
-        print(f"\nentry.png size: {size} bytes "
-              f"(v10 target <= 90000, self-fail > 150000, v9 79480)")
-        self.assertLessEqual(size, 150000,
-                             "over v10 self-fail size: cut palette/scenes")
+    # -- T26 submit title --------------------------------------------------------------------------------
+    def test_t26_submit_title_exact(self):
+        want = ("31 stories · 10 regions · 11 scenes · Kyiv 5 · "
+                "Nov +2.05°C · Delhi 177–65 · date-checked Thu 3 Dec 2026")
+        self.assertEqual(self.mod.TITLE, want)
+        self.assertEqual(len(self.mod.TITLE), 103)
 
 
 if __name__ == "__main__":

@@ -10,16 +10,22 @@ Thursday 3 December 2026's world news in one image.
 
 The entry is a one-page newspaper front page, 1024×1024: 31 stories
 across 10 regions — 11 pictured story cards plus 20 numbered ALSO
-rows. Three lead cards (Kyiv strikes, the November temperature
-record shown as a threshold gauge, Delhi's 177–65 parliament vote
-shown as honest bars) sit above eight medium cards, each with a
-drawn scene that names its story. Every story carries its source
-outlet and a status chip (CONFIRMED, REPORTED or CLAIM), plus a date
-tag — TODAY for events that happened or were first reported on
-3 December 2026, UPDATE for 3 December developments whose earlier
-origin date is named on the panel. A numbered pin map locates the
-11 panels, and a DATE CHECK bar lists well-known stories that are
-*not* 3 December news and why they appear only as background.
+rows. A wide Kyiv hero card (the struck Oasis mall) leads, beside
+two compact chart leads — the November temperature record as a
+zero-baseline horizontal gauge and Delhi's 177–65 parliament vote
+as honest horizontal bars — each with a one-line WHY. Above them a
+Thursday-in-Numbers strip carries five sourced statistics and a
+UTC timeline. Eight medium cards follow, each with a drawn scene
+of at least five semantic elements that names its story. Every
+story carries its source outlet and a status chip (CONFIRMED,
+REPORTED or CLAIM), plus a date tag — TODAY for events that
+happened or were first reported on 3 December 2026, UPDATE for
+3 December developments whose earlier origin date is named on the
+panel. A numbered pin map locates the 11 panels, and a DATE CHECK
+bar lists well-known stories that are *not* 3 December news and
+why they appear only as background. The type hierarchy is tiered
+so the date, the strip numbers, the hero headline and the scene
+silhouettes stay legible at about 300 pixels wide.
 
 ## How it runs
 
@@ -51,14 +57,21 @@ python3 -m unittest test_entry -v
 ```
 
 The tests check the PNG gate (whole file, valid chunk CRCs,
-1024×1024, byte limit), byte-identical output across two runs of
-`main.ts`, survival on a mounted output directory, that
-`main.ts` uses only Node's standard library, and the story data
-(31 stories: 11 panels numbered 1-11 with source, chip and date tag;
-20 ALSO rows numbered 12-31; 10 regions, none over 30%), the honest
-charts (temperature gauge, vote bars, composition bar), the
-token-based ban on unsourced numbers, scene element sizes, and
-edge cases that must fail loudly instead of crashing.
+1024×1024, byte limit and the 110,000-byte size target),
+byte-identical output across two runs of `main.ts`, survival on a
+mounted output directory, that `main.ts` uses only Node's
+standard library, and the story data (31 stories: 11 panels
+numbered 1-11 with source, chip and date tag; 20 ALSO rows
+numbered 12-31; 10 regions, none over 30%), the verified fact
+corrections (Kyiv's third straight day, Nepal's 19 countries, the
+Horn of Africa region fix), the honest horizontal charts
+(temperature gauge, vote bars, composition bar) verified from
+their geometry constants, a number allowlist covering every
+printed text (the verified 850 ceiling is sourced but never
+printed), measured text fits and ink bounds that fail hard
+instead of truncating, five-element scene floors, pin spacing,
+the locked 1024-pixel layout budget, and edge cases that must
+fail loudly instead of crashing.
 
 ## License
 
