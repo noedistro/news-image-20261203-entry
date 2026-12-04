@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Thursday 3 December 2026 one-day newspaper image (v14).
+"""Render the Thursday 3 December 2026 one-day newspaper image (v15).
 
 Local build tool only: the grader runs main.ts, which copies entry.png.
 This script draws the whole front page with Pillow from the story data
@@ -7,33 +7,32 @@ below, so every headline, number and source on the page can be checked
 against the data. It is deterministic: no clock, no unseeded random,
 fixed palette, fixed layout. Run: python3 render.py [out.png]
 
-v14 (4 Dec 2026): big-change iteration executing PLAN v14 as
-locked by Session B, answering the duel loss of v13 (0 wins,
-3 losses, margin 3 on every answered proxy call) whose three
-verdicts agreed on criteria 3 (reads) and 5 (craft): the
-rivals showed a clear three-tier hierarchy, wider-feeling
-heroes and better small-scale legibility against our denser,
-more cramped grid. The story data keeps v13's 31 stories and
-10 regions with every verified fact correction K-1..K-18
-intact and no new facts. What changes is geometry and
-hierarchy only: three labelled tiers (LEAD STORIES 3 heroes
-327/326/327x242 scene 102 headline 28; MORE TOP STORIES 8
-mediums 242/243x162 scene 54 headline 22 in 4x2; ALSO
-PICTURED 2 wide banners 495x100 scene 40), kickers moved
-below the scene, a numbered region circle in every scene,
-one wide semantic silhouette per medium/wide scene, 18
-one-line ALSO rows in two columns, pins 1-13 at R7.5, the
-timeline inside the numbers strip, and two visual fixes
-(the Kyiv car is now bright CREAM on a SHADE road, contrast
-9.57; the Delhi chart fills the right third, 25.7%).
-Scenes stay full-bleed on separate layers pasted into the
-card, with one border per tier drawn after the scene,
-unit-labelled badges kept out of a measured pill zone, and
-ten region colours coordinated across kickers, numeral
-circles, scene accents and ALSO lead numbers. Every printed
-number is allowlisted in NUMBER_SOURCES; text that does not
-fit its measured budget raises instead of being silently
-truncated (wrap_strict).
+v15 (4 Dec 2026): big-change iteration executing PLAN v15 as
+locked by Session B, answering the duel loss of v14 (0 wins,
+3 losses, 2 no-verdict; every answered proxy call lost by
+margin 3 on criteria 3 reads and 5 craft: clutter, cramped
+text, text collisions, weak icons, dense layout, repetitive
+label tags). The story data keeps v14's 31 stories and 10
+regions with every verified fact correction K-1..K-18
+intact; the only fact change moves Riyadh's sourced "4"
+from its removed badge into its fact line. What changes is
+label load, scene size and type floors: at most three label
+elements per card (number circle, one kicker line without
+the number, one plain source row; unit badges on the three
+heroes only; no tier bands, no region-count line), bigger
+simpler scenes (hero 330x120, medium 245x70, wide 160x62
+side-by-side; 2-4 flat elements, stroke >= 5), headline
+27/21 in two lines, body and ALSO 13px, WHY heroes labelled
+"WHY ", six strip statistics at NUM 28, map 278px with pins
+R8.5, ALSO in unequal 341/373 columns, masthead date 40px.
+Scenes stay on separate layers pasted into the card, with
+one border per tier drawn after the scene, hero badge pills
+kept out of a measured zone, and ten region colours
+coordinated across kickers, numeral circles, scene accents
+and ALSO region words. Every printed number is allowlisted
+in NUMBER_SOURCES; text that does not fit its measured
+budget raises instead of being silently truncated
+(wrap_strict).
 """
 
 import math
@@ -113,183 +112,140 @@ SANS_B = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
 SANS_SB = "/usr/share/fonts/truetype/noto/NotoSans-SemiBold.ttf"
 SANS_R = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
 
-# Type sizes (PLAN v14 section 2.6 locked; tests assert exact).
-SIZE_DATE = 46
-SIZE_SUBLINE = 12.5
-SIZE_MASTHEAD_BADGE = 13
-SIZE_NUM = 27
-SIZE_STRIP_TITLE = 12
-SIZE_STAT_COMBINED = 10.5
-SIZE_KICKER_HERO = 12.5
-SIZE_KICKER_MED = 12
-SIZE_KICKER_WIDE = 11.5
-SIZE_HERO_HEAD = 28
-SIZE_PANEL_HEAD = 22
-SIZE_WIDE_HEAD = 22
-SIZE_FACT_HERO = 14.5
-SIZE_FACT = 13.5
-SIZE_WIDE_FACT = 14
-SIZE_WHY = 14.5
-SIZE_BADGE_HERO = 20
-SIZE_BADGE_MED = 14
-SIZE_BADGE_WIDE = 13
-SIZE_PILL_HERO = 11.5
-SIZE_PILL_MED = 11
-SIZE_PILL_WIDE = 11
-SIZE_ALSO_HEADER = 12.5
-SIZE_ALSO_LEAD = 11
-SIZE_ALSO_HEAD = 10.5
-SIZE_ALSO_TAIL = 10
-SIZE_TIMELINE = 12.5
-SIZE_DATECHECK = 12.5
+# Type sizes (PLAN v15 section 2.5 locked; tests assert exact).
+SIZE_DATE = 40
+SIZE_SUBLINE = 12
+SIZE_MASTHEAD_BADGE = 11
+SIZE_NUM = 28
+SIZE_STRIP_TITLE = 11
+SIZE_STAT_LABEL = 10.5
+SIZE_KICKER = 12
+SIZE_HERO_HEAD = 27
+SIZE_PANEL_HEAD = 21
+SIZE_WIDE_HEAD = 21
+SIZE_FACT = 13
+SIZE_WHY = 13
+SIZE_BADGE_HERO = 18
+SIZE_SRC = 11
+SIZE_ALSO_HEADER = 13
+SIZE_ALSO = 13
+SIZE_ALSO_NOTE = 11
+SIZE_TIMELINE = 11
+SIZE_DATECHECK = 11.5
 SIZE_LEGEND = 11.5
-SIZE_REGION_LINE = 11
-SIZE_PIN = 9.5
+SIZE_PIN = 10.5
 SIZE_MAP_TITLE = 12
-SIZE_MAP_NOTE = 10.5
+SIZE_MAP_NOTE = 11
 SIZE_CHART_LABEL = 11
-SIZE_CHART_VALUE = 24
+SIZE_CHART_VALUE_GAUGE = 28
+SIZE_CHART_VALUE_BAR = 20
 SIZE_SCENE_LABEL = 11
-SIZE_TIER_LABEL = 12
-SIZE_NUMERAL_HERO = 14
-SIZE_NUMERAL_MED = 12
+SIZE_NUMERAL_HERO = 15
+SIZE_NUMERAL_MED = 13
 
 
 def load_font(path, size):
     return ImageFont.truetype(path, size)
 
 
-# Layout (PLAN v14 sections 2.3-2.4, Session B locked pixel
-# budget: zones 58+50+254+162+162+100+132+58 plus gaps
-# 4+2+16+4+14+4+4 = 1024). Content x=12..1012 (1000px),
-# column gap 10, card PAD 9. Heroes 327/326/327 (text
-# 309/308/309), mediums 242/243 (text 224/225) in 4x2, wide
-# banners 495 (text 477). Scenes are full-bleed at card top.
-MARGIN = 12
-PAD = 9
-COL_GAP = 10
-HERO_W_LIST = [327, 326, 327]
-HERO_TEXT_W_LIST = [309, 308, 309]
-HERO_X = [12, 349, 685]
-MED_W_LIST = [242, 243, 242, 243]
-MED_TEXT_W_LIST = [224, 225, 224, 225]
-MED_X = [12, 264, 517, 769]
-WIDE_W = 495
-WIDE_TEXT_W = 477
-WIDE_X = [12, 517]
-MASTHEAD_H = 58
-STRIP_Y = 62
-STRIP_H = 50
-HERO_ZONE_Y = 114
-HERO_Y = 126
-HERO_H = 242
-MED1_Y = 384
-MED2_Y = 550
-MED_H = 162
-WIDE_Y = 726
-WIDE_H = 100
-MAP_Y = 830
-MAP_H = 132
-MAP_W = 248
-MAP_INNER_W = 220
-MAP_INNER_H = 80
+# Layout (PLAN v15 sections 2.2-2.3, Session B locked pixel
+# budget: zones 55+62+245+174+174+62+150+62 plus gaps
+# 4+4+8+8+8+4+4 = 1024). Page margin 10 (hero row 9, funding
+# the 310px hero text for WHY slack), card PAD 10. Heroes
+# 330 (text 310), mediums 245 (text 225) in 4x2, wide cards
+# 497 side-by-side (scene 160 + text 317). Hero/medium
+# scenes are full-bleed at card top; wide scenes hug the
+# card's left edge full-height.
+MARGIN = 10
+PAD = 10
+HERO_W_LIST = [330, 330, 330]
+HERO_TEXT_W_LIST = [310, 310, 310]
+HERO_X = [9, 347, 685]
+MED_W_LIST = [245, 245, 245, 245]
+MED_TEXT_W_LIST = [225, 225, 225, 225]
+MED_X = [10, 263, 516, 769]
+WIDE_W = 497
+WIDE_TEXT_W = 317
+WIDE_X = [10, 517]
+MASTHEAD_H = 55
+STRIP_Y = 59
+STRIP_H = 62
+HERO_Y = 125
+HERO_H = 245
+MED1_Y = 378
+MED2_Y = 560
+MED_H = 174
+WIDE_Y = 742
+WIDE_H = 62
+MAP_Y = 808
+MAP_H = 150
+MAP_W = 278
+MAP_INNER_W = 250
+MAP_INNER_H = 94
 MAP_INNER_DX = 14
 MAP_INNER_DY = 14
-PIN_R = 7.5
-ALSO_X = 270
-ALSO_W = 742
-ALSO_COL_X = [270, 646]
-ALSO_COL_W = [366, 366]
-BOTTOM_Y = 966
-BOTTOM_H = 58
-BOTTOM_TEXT_X = 24
-BOTTOM_TEXT_W = 976
+PIN_R = 8.5
+ALSO_X = 292
+ALSO_COL_X = [292, 641]
+ALSO_COL_W = [341, 373]
+BOTTOM_Y = 962
+BOTTOM_H = 62
+BOTTOM_TEXT_X = 22
+BOTTOM_TEXT_W = 980
 
-# Tier labels (PLAN v14 section 2.2): (text, band y, band h).
-TIER_LABELS = [("LEAD STORIES", 114, 12),
-               ("MORE TOP STORIES", 368, 16),
-               ("ALSO PICTURED", 712, 14)]
-
-# Card-internal geometry (PLAN v14 section 2.5; offsets are
+# Card-internal geometry (PLAN v15 section 2.4; offsets are
 # draw offsets whose ink boxes Session B measured with
-# Pillow; every inter-block ink gap is 2px).
-HERO_SCENE_DY = 0
-HERO_SCENE_H = 102
-HERO_KICKER_DY = 99
-HERO_HEAD_DY = 107
+# Pillow on the real per-panel strings; every inter-block
+# ink gap is at least 2px and every card keeps a 2px foot).
+HERO_SCENE_H = 120
+HERO_KICKER_DY = 118
+HERO_HEAD_DY = 125
 HERO_HEAD_STEP = 30
-HERO_FACT_DY = 171
-HERO_FACT_STEP = 16
-HERO_WHY_DY = 203
-HERO_PIL_Y = 224
-MED_SCENE_DY = 0
-MED_SCENE_H = 54
-MED_KICKER_DY = 52
-# Re-measured at build: the J descender in panel 4's kicker
-# (TIANJIN) reaches ink y68, one pixel into the PLAN head
-# ink top 67 at HEAD_DY 60. Head and fact shift +2 and the
-# fact pitch tightens to 15, restoring every ink gap to
-# >= 1px (kicker 68 -> head 69 -> fact 116 -> pill 146).
-MED_HEAD_DY = 62
+HERO_FACT_DY = 186
+HERO_FACT_STEP = 15
+HERO_WHY_DY = 216
+HERO_SRC_DY = 231
+MED_SCENE_H = 70
+MED_KICKER_DY = 68
+MED_HEAD_DY = 80
 MED_HEAD_STEP = 24
-MED_FACT_DY = 112
+MED_FACT_DY = 130
 MED_FACT_STEP = 15
-MED_PIL_Y = 146
-WIDE_SCENE_DY = 0
-WIDE_SCENE_H = 40
-# Re-measured at build: panel 12's headline descenders
-# (patrols/Tokyo) reach ink y75 at HEAD_DY 46, three pixels
-# into the fact ink top 72. The wide stack needs 102px for
-# 1px gaps everywhere plus a white row above the card
-# border (scene 40 + kicker 9 + head 22 + fact 14 + pill
-# 13 + 4 gaps + clearance); the pill compacts to 10px with
-# vertically centred text, giving kicker 41..50 -> head
-# 51..73 -> fact 74..88 -> pill 88..98 -> white row 98 ->
-# border 99. The fact-to-pill step has zero empty rows
-# (fact ink ends row 87, pill starts row 88) but no shared
-# pixel row; every other gap keeps an empty row.
-WIDE_KICKER_DY = 37
-WIDE_HEAD_DY = 44
-WIDE_FACT_DY = 70
-WIDE_PIL_Y = 88
-HEAD_1LINE_OFFSETS = {"hero": 15, "medium": 12, "wide": 0}
-FACT_1LINE_OFFSETS = {"hero": 8, "medium": 8, "wide": 0}
-PILL_H = 15
-PILL_H_WIDE = 10
-PILL_CHROME = 27
-BADGE_PILL_H_HERO = 23
-BADGE_PILL_H_MED = 19
-BADGE_PILL_H_WIDE = 17
+MED_SRC_DY = 160
+WIDE_SCENE_W = 160
+WIDE_SCENE_H = 62
+WIDE_TEXT_DX = 170
+WIDE_KICKER_DY = -2
+WIDE_HEAD_DY = 7
+WIDE_FACT_DY = 33
+WIDE_SRC_DY = 48
+FACT_1LINE_OFFSETS = {"hero": 7, "medium": 7, "wide": 0}
+BADGE_PILL_H = 24
 BADGE_PILL_INSET = 6
-HERO_CIRCLE = (6, 6, 26)
-MED_CIRCLE = (6, 6, 20)
+HERO_CIRCLE = (6, 6, 28)
+MED_CIRCLE = (6, 6, 24)
 
-# Locked chrome ink offsets (PLAN v14 section 2.5).
-DATE_DY = -16
-SUBLINE_DY = 39
-BADGE_X0 = 818
-BADGE_X1 = 1012
-BADGE_Y0 = 6
-BADGE_Y1 = 52
-BADGE_LINE1_CY = 20
-BADGE_LINE2_CY = 38
-MASTHEAD_RULE_Y = 56
-STRIP_TITLE_X = 12
-STRIP_TITLE_DYS = (2, 18)
+# Locked chrome ink offsets (PLAN v15 section 5).
+DATE_DY = -12
+SUBLINE_DY = 37
+BADGE_LINE_DYS = (8, 22)
+MASTHEAD_RULE_Y = 57
+STRIP_TITLE_X = 10
+STRIP_TITLE_DYS = (8, 20)
 STAT_NUM_DY = -8
-STAT_COMBINED_DY = 19
-TIMELINE_DY = 30
-STRIP_RULE_DY = 49
+STAT_LABEL_DY = 24
+STAT_SRC_DY = 35
+TIMELINE_DY = 45
 MAP_TITLE_DY = -2
-MAP_NOTE_DY = 96
-MAP_BADGE_CY_DY = 118
-MAP_BADGE_TEXT_DY = 110
-ALSO_HEADER_DY = -5
-ALSO_REGION_DY = 9
-ALSO_ROW_DY0 = 19
-ALSO_PITCH = 12
-DATECHECK_DYS = (-3, 11)
-LEGEND_DYS = (26, 40)
+MAP_NOTE_DY = 112
+MAP_BADGE_CY_DY = 140
+MAP_BADGE_TEXT_DY = 132
+ALSO_HEADER_DY = -2
+ALSO_NOTE_DY = 0
+ALSO_COL_DYS = ([12, 27, 42, 57, 72, 87, 102, 117, 132],
+                [12, 27, 42, 57, 72, 86, 98, 113, 128])
+DATECHECK_DYS = (-1, 14)
+LEGEND_DYS = (29, 44)
 
 # File-size discipline (PLAN v14 section 6.2): MEDIANCUT
 # without dither; the colour count is the smallest of
@@ -300,18 +256,22 @@ QUANT_COLORS = 48
 SIZE_TARGET = 110000
 SIZE_SELF_FAIL = 180000
 
-TITLE = ("31 stories · 10 regions · 13 panels · 3 heroes · "
-         "Kyiv 5 Thu · Nov +2.05°C · Delhi 177–65 · 3 Dec 2026")
+TITLE = ("31 stories · 10 regions · 13 panels · Kyiv 5 Thu · "
+         "Nov +2.05°C · Delhi 177–65 · Clipper 20:14 UTC · "
+         "3 Dec 2026")
 
-# Panel stories 1-13 (PLAN v14 section 5; wording copied
-# exactly from v13, only panel 12's kicker_place returns to
-# the full "EAST CHINA SEA" the wide text width now fits).
-# Tiers: 1-3 heroes, 4-11 mediums, 12-13 wide banners.
+# Panel stories 1-13 (PLAN v15 section 3; headlines copied
+# exactly from v14, facts exact except panel 6, whose
+# sourced "4" moves here from its removed badge). Tiers:
+# 1-3 heroes, 4-11 mediums, 12-13 wide side-by-side cards.
 # peg: TODAY = happened / first reported Thu 3 Dec 2026;
 # UPDATE = older story with a named Thu development. chip:
-# CONFIRMED / REPORTED / CLAIM. why: the three heroes only.
-# badge: unit-labelled scene badge (a bare number badge is
-# forbidden: it could be misread as a score).
+# CONFIRMED / REPORTED / CLAIM. why: the three heroes only,
+# drawn with a bold "WHY " label. badge: unit-labelled
+# scene badge on the three heroes only (a bare number badge
+# is forbidden: it could be misread as a score); medium and
+# wide badges are removed in v15 because their content is
+# already printed in the headline, facts or chart.
 PANELS = [
     dict(n=1, region="EUROPE", place="KYIV", kicker_place="KYIV",
          peg="TODAY", chip="CONFIRMED", src="Reuters",
@@ -335,75 +295,79 @@ PANELS = [
          why="33% women's seats eyed for 2029 election."),
     dict(n=4, region="E.ASIA", place="TIANJIN", kicker_place="TIANJIN",
          peg="UPDATE", chip="CONFIRMED", src="Reuters",
-         scene="kim-train", badge="VISIT ENDS",
+         scene="kim-train", badge="",
          head="Kim's China visit ends Thu",
          facts="Mao Ning Thu: 'the visit is over'. "
                "Left Tianjin Thu.",
          why=""),
     dict(n=5, region="S.ASIA", place="NEPAL", kicker_place="NEPAL",
          peg="TODAY", chip="CONFIRMED", src="Reuters",
-         scene="nepal-flood", badge="3,915 DECLARED",
+         scene="nepal-flood", badge="",
          head="Declares 3,915 Aug dead Thu",
          facts="Aug floods: 3,292 Nepalis, 623 from 19 countries.",
          why=""),
     dict(n=6, region="M.EAST", place="RIYADH", kicker_place="RIYADH",
          peg="TODAY", chip="CONFIRMED", src="Reuters",
-         scene="riyadh-tower", badge="4 HURT",
+         scene="riyadh-tower", badge="",
          head="Houthi debris hits tower Thu",
-         facts="Debris 01:59 Thu. Injuries light–moderate.",
+         facts="Debris 01:59 Thu. Injuries: 4, light–moderate.",
          why=""),
     dict(n=7, region="N.AMERICA", place="WASHINGTON",
          kicker_place="WASHINGTON",
          peg="TODAY", chip="CONFIRMED", src="AP",
-         scene="huang-chip", badge="CHIPS",
+         scene="huang-chip", badge="",
          head="Chip computers smuggled Thu",
          facts="Huang denies diversion Thu. Records since 2023.",
          why=""),
     dict(n=8, region="GLOBAL", place="SPACE", kicker_place="SPACE",
          peg="TODAY", chip="CONFIRMED", src="NASA",
-         scene="clipper-earth", badge="20:14 UTC",
+         scene="clipper-earth", badge="",
          head="Clipper flyby Thu 20:14 UTC",
          facts="Closest ~3,200 km off Africa. Jupiter Apr 2030.",
          why=""),
     dict(n=9, region="M.EAST", place="GAZA", kicker_place="GAZA",
          peg="UPDATE", chip="CONFIRMED", src="BBC",
-         scene="gaza-tents", badge="20,000+ TENTS",
+         scene="gaza-tents", badge="",
          head="Boy, 5, buried Thu; tents flood",
          facts="Drowned Wed. 20,000+ tents, 67 sites flooded Thu.",
          why=""),
     dict(n=10, region="E.ASIA", place="SEOUL", kicker_place="SEOUL",
          peg="TODAY", chip="CONFIRMED", src="Reuters",
-         scene="seoul-court", badge="5 YRS",
+         scene="seoul-court", badge="",
          head="Ex-first lady 5 yrs upheld Thu",
          facts="Thu ruling: 5-year term upheld.",
          why=""),
     dict(n=11, region="LATAM", place="HAITI", kicker_place="HAITI",
          peg="UPDATE", chip="REPORTED", src="Reuters",
-         scene="haiti-ship", badge="BY SEA",
+         scene="haiti-ship", badge="",
          head="Bukele Thu: sites held; Wed by sea",
          facts="Bukele: plant, HQ secured Thu. Landed Wed by sea.",
          why=""),
     dict(n=12, region="E.ASIA", place="EAST CHINA SEA",
          kicker_place="EAST CHINA SEA",
          peg="UPDATE", chip="CONFIRMED", src="Reuters",
-         scene="ecs-patrol", badge="ON ALERT",
+         scene="ecs-patrol", badge="",
          head="Wed patrols; Tokyo alert Thu",
          facts="Patrols tracked Wed. Tokyo Thu: still on alert.",
          why=""),
     dict(n=13, region="AFRICA", place="MAURITANIA",
          kicker_place="MAURITANIA",
          peg="UPDATE", chip="REPORTED", src="IOM",
-         scene="mauritania-boat", badge="100+ FEARED",
+         scene="mauritania-boat", badge="",
          head="IOM Wed: 100+ feared dead",
          facts="Boat arrived 28 Nov. Toll unconfirmed.",
          why=""),
 ]
 
-# ALSO stories 14-31 (PLAN v14 section 5): column 1 is the
-# TODAY block 14-22, column 2 the UPDATE block 23-31, each
-# row one line (number, place-region, headline, source).
-# Wording is v13's. A row without a status word is
-# CONFIRMED (defined in the legend).
+# ALSO stories 14-31 (PLAN v15 section 3.3): column 1 is
+# the TODAY block 14-22 (341px), column 2 the UPDATE block
+# 23-31 (373px), each row one line: number + region word in
+# the region colour, headline, source right-aligned, chip
+# only when REPORTED or CLAIM. Headlines are v14's except
+# the four measured place prefixes (Banjul 19, Horn 25,
+# PNG 27, Sydney 31); the place field keeps v14's values
+# for the fact tests and prints only inside those headlines.
+# A row without a status word is CONFIRMED (legend).
 ALSO = [
     dict(n=14, place="TEHRAN", region="M.EAST", peg="TODAY",
          chip="CLAIM", src="Reuters",
@@ -422,7 +386,7 @@ ALSO = [
          head="Newsom: storm emergency Thu"),
     dict(n=19, place="BANJUL", region="AFRICA", peg="TODAY",
          chip="CONFIRMED", src="AP",
-         head="Campaign ends Thu; vote Sat"),
+         head="Banjul: campaign ends Thu; vote Sat"),
     dict(n=20, place="MUMBAI", region="S.ASIA", peg="TODAY",
          chip="CONFIRMED", src="BusinessLine",
          head="Sensex falls 3rd day Thu"),
@@ -440,13 +404,13 @@ ALSO = [
          head="Hasan execution Sat; appeal Thu"),
     dict(n=25, place="HORN OF AFRICA", region="AFRICA", peg="UPDATE",
          chip="CONFIRMED", src="UN News",
-         head="UN Wed: famine flashing red"),
+         head="UN Wed: Horn famine flashing red"),
     dict(n=26, place="WASHINGTON", region="N.AMERICA", peg="UPDATE",
          chip="CONFIRMED", src="NPR",
          head="Epstein bill to Trump Wed"),
     dict(n=27, place="BUKA (PNG)", region="OCEANIA", peg="UPDATE",
          chip="CONFIRMED", src="Reuters",
-         head="Toroama vows on; Wed 81-25"),
+         head="PNG: Toroama vows on; Wed 81-25"),
     dict(n=28, place="WARSAW", region="EUROPE", peg="UPDATE",
          chip="REPORTED", src="Reuters",
          head="Kremlin Thu confrontational"),
@@ -458,7 +422,7 @@ ALSO = [
          head="Wed: Thaksin acquittal stands"),
     dict(n=31, place="SYDNEY", region="OCEANIA", peg="UPDATE",
          chip="CONFIRMED", src="ABS",
-         head="Wed GDP +1.9%; yields up Thu"),
+         head="Sydney: Wed GDP +1.9%; yields up Thu"),
 ]
 
 DATE_TEXT = "THURSDAY, 3 DECEMBER 2026"
@@ -467,28 +431,27 @@ SUBLINE = ("Kyiv 5 dead Thu · November past +2°C · "
 MASTHEAD_BADGE_LINES = ("31 STORIES · 10 REGIONS", "DATE-CHECKED")
 STRIP_TITLE_LINES = ("THURSDAY", "IN NUMBERS")
 
-# The five Thursday-in-Numbers statistics (kept through
-# v12-v13), each from NUMBER_SOURCES, in locked cells
-# (x, width) sized for NUM 27 over one combined
-# "LABEL · SRC" line (PLAN v14 section 2.5).
+# The six Thursday-in-Numbers statistics (PLAN v15
+# section 5.3), each from NUMBER_SOURCES, in locked cells
+# (x, width 145) sized for NUM 28 over a two-line label and
+# source. The sixth statistic is panel 9's sourced
+# 20,000+ tents figure, already allowlisted.
 STATS = [
-    dict(num="5", label="KYIV DEAD THU", src="REUTERS", x=120, w=139),
+    dict(num="5", label="KYIV DEAD THU", src="REUTERS", x=104, w=145),
     dict(num="+2.05°C", label="NOVEMBER, PRELIM", src="AP",
-         x=283, w=131),
+         x=257, w=145),
     dict(num="177–65", label="DELHI VOTE", src="BUSINESSLINE",
-         x=438, w=149),
+         x=410, w=145),
     dict(num="3,915", label="NEPAL DECLARED", src="REUTERS",
-         x=611, w=149),
-    dict(num="20:14 UTC", label="CLIPPER", src="NASA", x=784, w=135),
+         x=563, w=145),
+    dict(num="20,000+", label="TENTS FLOODED THU", src="BBC",
+         x=716, w=145),
+    dict(num="20:14 UTC", label="CLIPPER", src="NASA", x=869, w=145),
 ]
 
 TIMELINE = ("22:59 GMT Wed Riyadh 01:59 Thu · Thu Kyiv · "
             "Thu Delhi vote · Thu Huang · Thu Kim leaves Tianjin · "
             "20:14 UTC Clipper")
-
-REGION_LINE = ("EUROPE 2 · E.ASIA 3 · S.ASIA 3 · LATAM 1 · M.EAST 4 · "
-               "N.AMERICA 7 · GLOBAL 3 · AFRICA 4 · SE.ASIA 2 · "
-               "OCEANIA 2")
 
 DATE_CHECK = (
     "DATE CHECK — Wed 2 Dec: Ukraine toll 25 (10 in Kyiv) · "
@@ -525,9 +488,8 @@ NUMBER_SOURCES = {
          "2+ outlets; pin 2 global badge",
     "2.00": "freshness #8 +2C threshold, gauge tick label",
     "2.5": "climate gauge axis end (scale definition, not a claim)",
-    "3": "3 Dec 2026; freshness #19 Sensex 3rd day; #21 score 5-3; "
-         "region count; 3 heroes in the submit title",
-    "4": "freshness #15 Riyadh 4 hurt (badge 4 HURT); region count",
+    "3": "3 Dec 2026; freshness #19 Sensex 3rd day; #21 score 5-3",
+    "4": "freshness #15 Riyadh 4 hurt (printed in the panel 6 fact)",
     "5": "freshness #1 Kyiv 5 dead; #7 boy aged 5; #14 Seoul 5 years; "
          "#21 score 5-3",
     "6": "freshness #23 six break ranks",
@@ -603,26 +565,30 @@ PINS = {
     13: (0.42, 0.34, "geo"),    # Mauritania
 }
 
-# Honest charts (PLAN v14 sections 4.2-4.3): geometry lives
-# in data constants so the tests can verify proportionality
+# Honest charts (PLAN v15 section 4): geometry lives in
+# data constants so the tests can verify proportionality
 # without reading pixels. Zero-baseline linear scales only;
-# every chart number is in NUMBER_SOURCES. Chart plots stay
-# out of the badge pill zone (gauge plot ends x252 under a
-# pill that starts y6 and ends y29, rail at y54; Delhi bars
-# start y44; Nepal bar y36 clears its pill bottom 25).
+# every chart number is in NUMBER_SOURCES. The gauge plot
+# is 260px (threshold tick x224, value fill ends x229, a
+# measured 5.2px gap); Delhi bars use a 208px plot (65 bar
+# = 76px, bar height 28, right-third coverage 22.48% by
+# design); Nepal segments are 177/33 on a 210px plot with
+# 20px labels above the bar, because the 33px segment
+# cannot hold its label inside without changing the
+# proportion.
 CLIMATE_GAUGE = dict(scale_max=2.5, threshold=2.00, value=2.05,
-                     plot_x=12, plot_w=240,
-                     rail=(12, 54, 240, 16), fill=(13, 55, 196, 14),
-                     tick=(204, 50, 4, 26),
+                     plot_x=16, plot_w=260,
+                     rail=(16, 64, 260, 20), fill=(17, 65, 212, 18),
+                     tick=(222, 60, 4, 28),
                      value_label="+2.05°C",
                      threshold_label="2.00 threshold",
                      baseline_label="°C vs 1850–1900",
                      zero_label="0", max_label="2.5")
-DELHI_CHART = dict(values=(177, 65), plot_x=92, plot_w=228,
-                   axis=(92, 42, 4, 56), bar177_y=44, bar65_y=72,
-                   bar_h=24, labels=("177", "65"))
-NEPAL_BAR = dict(parts=(3292, 623), total=3915, plot_x=8,
-                 plot_w=226, bar_y=36, bar_h=14,
+DELHI_CHART = dict(values=(177, 65), plot_x=118, plot_w=208,
+                   bar177_y=52, bar65_y=84,
+                   bar_h=28, labels=("177", "65"))
+NEPAL_BAR = dict(parts=(3292, 623), total=3915, plot_x=14,
+                 plot_w=210, bar_y=58, bar_h=9,
                  labels=("3,292", "623"))
 
 # Every text string drawn inside a scene or chart, for the number
@@ -634,30 +600,27 @@ CHART_TEXTS = [CLIMATE_GAUGE["value_label"],
                DELHI_CHART["labels"][0], DELHI_CHART["labels"][1],
                NEPAL_BAR["labels"][0], NEPAL_BAR["labels"][1]]
 
-# Scene element spec (PLAN v14 section 4, Session B
+# Scene element spec (PLAN v15 section 4, Session B
 # geometry): each scene lists its counted elements as dicts
 # with a bbox (dx, dy, w, h) inside the scene box, the
 # element colour, an accent flag (region colour), a band
 # flag (terrain reaching a scene edge), and the thinnest
-# stroke used (>= 4px). Scene texts carry their ink bbox,
+# stroke used (>= 5px). Scene texts carry their ink bbox,
 # colour, size and background for the contrast audit.
 # bg_colors lists the structural colours allowed inside the
 # badge pill rect and the numeral circle rect (both
 # expanded 2px, verified per pixel); pill_rect is the
-# locked badge pill (x, y, w, h) from the measured badge
-# width; circle_rect is the numeral circle (6,6,26,26) on
-# heroes and (6,6,20,20) on medium/wide cards.
+# locked hero badge pill (x, y, w, h) from the measured
+# badge width, present on panels 1-3 only; circle_rect is
+# the numeral circle (6,6,28,28) on heroes and (6,6,24,24)
+# on medium/wide cards. Element ink clears the circle zone
+# by construction: hero elements sit at y>=38 or x>=38,
+# medium/wide elements at x>=34 when their y reaches the
+# zone (the ECS patrol ship's hull starts at y34 and its
+# mast at x70, so its ink clears the zone too).
 # Counted-element geometry in the drawing code is read from
-# these specs, not from duplicate literals. Three locked
-# bboxes were re-measured at build so the strict zone test
-# holds with the numeral circle present (PLAN section 4
-# zone rule vs section 4.1-4.4 bboxes): the climate value
-# text sits at x40 (clear of the circle rect), the Nepal
-# house at x30, and the Delhi dome arc is clipped out of
-# the circle rect; the ECS distant ship sits at y26 (clear
-# of its pill rect). Element counts and silhouettes are
-# unchanged.
-def _el(name, bbox, color, accent=False, band=False, stroke=4):
+# these specs, not from duplicate literals.
+def _el(name, bbox, color, accent=False, band=False, stroke=5):
     return dict(name=name, bbox=bbox, color=color, accent=accent,
                 band=band, stroke=stroke)
 
@@ -669,154 +632,141 @@ def _tx(text, bbox, color, size, bg):
 SCENE_SPECS = {
     "kyiv-hero": dict(
         elements=[
-            _el("mall facade + navy roof band", (16, 34, 240, 44),
+            _el("mall facade + navy roof band", (20, 38, 260, 50),
                 NAVY, accent=True),
-            _el("roof burst", (160, 32, 64, 34), ORANGE),
-            _el("smoke", (96, 8, 64, 18), SMOKE_LT),
-            _el("cars on the road", (36, 80, 136, 16), CREAM),
-            _el("road band", (0, 78, 327, 24), SHADE, band=True),
+            _el("roof burst", (168, 32, 64, 42), ORANGE),
+            _el("car on the road", (44, 92, 96, 20), CREAM),
+            _el("road band", (0, 90, 330, 30), SHADE, band=True),
         ],
-        texts=[_tx("OASIS MALL · OBOLON", (190, 86, 123, 12),
-                   WHITE, SIZE_SCENE_LABEL, SHADE)],
-        bg_colors=[SKY_DAWN], pill_rect=(230, 6, 91, 23),
-        circle_rect=(6, 6, 26, 26)),
+        texts=[],
+        bg_colors=[SKY_DAWN], pill_rect=(240, 6, 84, 24),
+        circle_rect=(6, 6, 28, 28)),
     "climate-gauge": dict(
         elements=[
-            _el("value text", (40, 10, 87, 24), RED),
-            _el("gauge assembly", (12, 36, 240, 54), RED),
-            _el("sun with teal ring", (268, 40, 40, 40), TEAL,
+            _el("value text", (44, 8, 102, 30), RED),
+            _el("gauge assembly", (16, 46, 260, 54), RED),
+            _el("sun with teal ring", (284, 52, 36, 36), TEAL,
                 accent=True),
         ],
         texts=[
-            _tx("+2.05°C", (40, 10, 87, 24), RED, SIZE_CHART_VALUE,
-                CREAM),
-            _tx("2.00 threshold", (165, 36, 78, 12), DARK,
+            _tx("+2.05°C", (44, 17, 102, 21), RED,
+                SIZE_CHART_VALUE_GAUGE, CREAM),
+            _tx("2.00 threshold", (185, 50, 78, 8), DARK,
                 SIZE_CHART_LABEL, CREAM),
-            _tx("0", (12, 74, 8, 12), DARK, SIZE_CHART_LABEL, CREAM),
-            _tx("2.5", (234, 74, 18, 12), DARK, SIZE_CHART_LABEL,
+            _tx("0", (16, 92, 8, 8), DARK, SIZE_CHART_LABEL, CREAM),
+            _tx("2.5", (258, 92, 18, 8), DARK, SIZE_CHART_LABEL,
                 CREAM),
-            _tx("°C vs 1850–1900", (90, 74, 85, 12), MUTED,
+            _tx("°C vs 1850–1900", (104, 92, 85, 8), MUTED,
                 SIZE_CHART_LABEL, CREAM),
         ],
-        bg_colors=[CREAM], pill_rect=(240, 6, 80, 23),
-        circle_rect=(6, 6, 26, 26)),
+        bg_colors=[CREAM], pill_rect=(250, 6, 74, 24),
+        circle_rect=(6, 6, 28, 28)),
     "delhi-bars": dict(
         elements=[
-            _el("parliament dome building", (6, 24, 80, 44), BROWN),
-            _el("flag", (44, 8, 30, 16), S_ASIA_C, accent=True),
-            _el("bar 177", (92, 44, 228, 24), NAVY),
-            _el("bar 65", (92, 72, 84, 24), S_ASIA_C, accent=True),
-            _el("sun", (166, 8, 34, 34), GOLD),
+            _el("parliament dome building", (14, 38, 92, 54), BROWN),
+            _el("sun", (128, 10, 36, 36), GOLD),
+            _el("bar 177", (118, 52, 208, 28), NAVY),
+            _el("bar 65", (118, 84, 76, 28), S_ASIA_C, accent=True),
         ],
         texts=[
-            _tx("177", (96, 50, 20, 12), WHITE, SIZE_CHART_LABEL,
-                NAVY),
-            _tx("65", (180, 78, 14, 12), INK, SIZE_CHART_LABEL,
+            _tx("177", (124, 62, 35, 17), WHITE,
+                SIZE_CHART_VALUE_BAR, NAVY),
+            _tx("65", (198, 95, 24, 17), INK, SIZE_CHART_VALUE_BAR,
                 MAPBG),
         ],
-        bg_colors=[MAPBG], pill_rect=(234, 6, 87, 23),
-        circle_rect=(6, 6, 26, 26)),
+        bg_colors=[MAPBG], pill_rect=(244, 6, 80, 24),
+        circle_rect=(6, 6, 28, 28)),
     "kim-train": dict(
         elements=[
-            _el("train with red stripe", (28, 30, 196, 18), RED,
+            _el("train with red stripe", (34, 28, 194, 30), RED,
                 accent=True),
-            _el("station sign", (196, 28, 36, 20), SHADE),
-            _el("rail band", (0, 48, 242, 6), DARK, band=True),
+            _el("rail band", (0, 60, 245, 8), DARK, band=True),
         ],
-        texts=[], bg_colors=[SKY], pill_rect=(139, 6, 97, 19),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "nepal-flood": dict(
         elements=[
-            _el("house with region roof", (30, 12, 38, 24), S_ASIA_C,
+            _el("house with region roof", (36, 6, 48, 22), S_ASIA_C,
                 accent=True),
-            _el("hill", (8, 28, 180, 8), SKY_DAWN),
-            _el("composition bar", (8, 36, 226, 14), NAVY),
+            _el("hill", (96, 14, 128, 12), SKY_DAWN),
+            _el("composition bar", (14, 58, 210, 9), NAVY),
         ],
         texts=[
-            _tx("3,292", (89, 38, 28, 12), WHITE, SIZE_CHART_LABEL,
-                NAVY),
-            _tx("623", (207, 38, 19, 12), INK, SIZE_CHART_LABEL,
-                GOLD),
+            _tx("3,292", (77, 38, 51, 17), INK,
+                SIZE_CHART_VALUE_BAR, SKY),
+            _tx("623", (190, 38, 34, 17), INK,
+                SIZE_CHART_VALUE_BAR, SKY),
         ],
-        bg_colors=[SKY], pill_rect=(105, 6, 132, 19),
-        circle_rect=(6, 6, 20, 20)),
+        bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "riyadh-tower": dict(
         elements=[
-            _el("skyline band", (0, 44, 242, 10), BROWN,
+            _el("skyline band", (0, 58, 245, 12), BROWN,
                 accent=True, band=True),
-            _el("tower", (96, 28, 50, 22), CREAM),
-            _el("burst", (40, 30, 44, 18), ORANGE),
-            _el("moon", (32, 6, 30, 20), GOLD_LT),
+            _el("tower", (100, 14, 52, 44), CREAM),
+            _el("burst", (36, 24, 52, 34), ORANGE),
         ],
-        texts=[], bg_colors=[SKY_DAWN], pill_rect=(166, 6, 70, 19),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY_DAWN], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "huang-chip": dict(
         elements=[
-            _el("senate building", (28, 28, 152, 22), SHADE),
-            _el("chip", (186, 30, 44, 20), SEA, accent=True),
-            # Re-measured at build: the PLAN bbox (170,44,58,8)
-            # ends 2px from the scene foot, inside the 4px
-            # edge rule; the trace now runs to the right edge
-            # as a band (170,44,73,8).
-            _el("circuit trace", (170, 44, 73, 8), GOLD, band=True),
+            _el("senate building", (34, 26, 144, 36), SHADE),
+            _el("chip", (192, 22, 44, 40), SEA, accent=True),
         ],
-        texts=[_tx("SENATE", (84, 38, 41, 12), WHITE,
+        texts=[_tx("SENATE", (84, 40, 41, 9), WHITE,
                    SIZE_SCENE_LABEL, SHADE)],
-        bg_colors=[CREAM], pill_rect=(175, 6, 62, 19),
-        circle_rect=(6, 6, 20, 20)),
+        bg_colors=[CREAM], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "clipper-earth": dict(
         elements=[
-            _el("orbit arc", (28, 24, 170, 26), TEAL, accent=True),
-            _el("earth disc", (34, 32, 40, 18), SEA),
-            _el("spacecraft", (120, 30, 90, 16), NAVY),
-            _el("jupiter", (206, 34, 30, 14), SAND),
+            _el("orbit arc", (34, 18, 188, 44), TEAL,
+                accent=True, stroke=6),
+            _el("earth disc", (34, 22, 56, 40), SEA),
+            _el("spacecraft", (116, 26, 104, 30), NAVY),
         ],
-        texts=[], bg_colors=[SKY], pill_rect=(149, 6, 87, 19),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "gaza-tents": dict(
         elements=[
-            _el("tent row with brown doors", (28, 28, 186, 20), BROWN,
+            _el("tent row with brown doors", (34, 28, 182, 32), BROWN,
                 accent=True),
-            _el("rain", (30, 8, 80, 18), SEA_LT),
-            _el("water band", (0, 48, 243, 6), SEA, band=True),
+            _el("rain", (40, 8, 120, 16), SEA_LT),
+            _el("water band", (0, 60, 245, 8), SEA, band=True),
         ],
-        texts=[], bg_colors=[SKY], pill_rect=(118, 6, 119, 19),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "seoul-court": dict(
         elements=[
-            _el("courthouse", (28, 28, 170, 22), SHADE),
-            _el("flag", (104, 8, 34, 16), RED, accent=True),
-            _el("steps", (40, 46, 160, 8), SHADE, band=True),
+            _el("courthouse", (34, 26, 166, 36), SHADE),
+            _el("flag", (104, 6, 36, 18), RED, accent=True),
         ],
-        texts=[], bg_colors=[SKY], pill_rect=(178, 6, 58, 19),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "haiti-ship": dict(
         elements=[
-            _el("ship", (28, 30, 150, 18), DARK),
-            _el("shore headquarters", (186, 28, 44, 22), LATAM_C,
+            _el("ship", (34, 30, 158, 30), DARK),
+            _el("shore headquarters", (200, 24, 40, 38), LATAM_C,
                 accent=True),
-            _el("sun", (32, 6, 30, 20), GOLD),
-            _el("wave band", (0, 48, 243, 6), SEA, band=True),
+            _el("wave band", (0, 60, 245, 8), SEA, band=True),
         ],
-        texts=[], bg_colors=[SKY], pill_rect=(170, 6, 67, 19),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "ecs-patrol": dict(
         elements=[
-            _el("patrol ship", (40, 10, 320, 26), RED, accent=True),
-            _el("distant ship", (380, 26, 60, 10), GREY),
-            _el("wake band", (0, 36, 495, 4), SEA_LT, band=True),
+            _el("patrol ship", (12, 14, 132, 38), RED, accent=True),
+            _el("sea band", (0, 48, 160, 14), SEA, band=True),
         ],
-        texts=[], bg_colors=[SKY], pill_rect=(405, 6, 84, 17),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
     "mauritania-boat": dict(
         elements=[
-            _el("boat", (40, 26, 300, 10), BROWN),
-            _el("sail with green stripe", (150, 8, 60, 18), GREEN,
+            _el("boat", (10, 36, 118, 16), BROWN),
+            _el("sail with green stripe", (52, 8, 44, 28), GREEN,
                 accent=True),
-            _el("shore", (420, 26, 70, 14), SAND, band=True),
+            _el("shore", (128, 38, 32, 20), SAND, band=True),
         ],
-        texts=[], bg_colors=[SKY_DAWN], pill_rect=(387, 6, 102, 17),
-        circle_rect=(6, 6, 20, 20)),
+        texts=[], bg_colors=[SKY_DAWN], pill_rect=None,
+        circle_rect=(6, 6, 24, 24)),
 }
 
 # Simplified world outline for the pin map (own rough polygons).
@@ -890,17 +840,34 @@ def also_column(n):
 
 
 def kicker_segments(p):
-    """Kicker as (text, colour) segments: number+region in the
-    region colour, place in INK (PLAN v14 section 4)."""
-    return [(f"{p['n']} {p['region']}", REGION_COLORS[p["region"]]),
-            (f"·{p['kicker_place']}", INK)]
+    """Kicker as (text, colour) segments: the region word in
+    the region colour, then the place in INK. The panel
+    number is not repeated here in v15; it lives in the
+    scene circle and the map pin (PLAN v15 section 3.1)."""
+    return [(p["region"], REGION_COLORS[p["region"]]),
+            (f" · {p['kicker_place']}", INK)]
 
 
-def also_lead_segments(r):
-    """ALSO lead as (text, colour) segments: number in the
-    region colour, place+region in INK."""
-    return [(f"{r['n']} ", REGION_COLORS[r["region"]]),
-            (f"{r['place']}·{r['region']}", INK)]
+def also_segments(r):
+    """ALSO row as (lead, head, tail) segments (PLAN v15
+    section 3.3): "N REGION" bold in the region colour, the
+    headline in INK, and the right-aligned tail: source in
+    MUTED plus the status chip when it is not CONFIRMED."""
+    lead = (f"{r['n']} {r['region']}", REGION_COLORS[r["region"]])
+    head = (r["head"], INK)
+    tail = [(r["src"], MUTED)]
+    if r["chip"] != "CONFIRMED":
+        tail.append((f" {r['chip']}", INK))
+    return lead, head, tail
+
+
+def source_segments(p):
+    """Source row segments (PLAN v15 section 2.4): source,
+    status chip and the one-word peg, dot-separated. The peg
+    appears exactly once; there is no per-card date tag."""
+    peg_colour = RED if p["peg"] == "TODAY" else NAVY
+    return [(p["src"], MUTED), (" · ", INK), (p["chip"], INK),
+            (" · ", INK), (p["peg"], peg_colour)]
 
 
 def text_w(draw, text, f):
@@ -1013,14 +980,15 @@ def draw_burst_wide(draw, cx, cy, rx, ry):
                   cy + ry * 0.3], fill=GOLD_LT)
 
 def render_scene_layer(key, w, h):
-    """Draw one scene on its own (w, h) layer (PLAN v14
+    """Draw one scene on its own (w, h) layer (PLAN v15
     section 4). Counted-element geometry is read from
     SCENE_SPECS; decorations below the element floor are
-    drawn inside the same boxes. The layer is pasted onto
-    the page by draw_card, so nothing can overflow the scene
-    box. The badge pill rect and the numeral circle rect
-    (each expanded 2px) carry only bg_colors ink. An
-    unknown key draws a plain grey box."""
+    drawn inside the same boxes with strokes of at least
+    5px. The layer is pasted onto the page by draw_card,
+    so nothing can overflow the scene box. The badge pill
+    rect and the numeral circle rect (each expanded 2px)
+    carry only bg_colors ink. An unknown key draws a plain
+    grey box."""
     spec = SCENE_SPECS.get(key)
     if spec is None:
         layer = Image.new("RGB", (w, h), GREY)
@@ -1030,270 +998,251 @@ def render_scene_layer(key, w, h):
     if key == "kyiv-hero":
         # Struck mall at dawn: cream facade with a navy roof
         # band and a lit window grid, a burst on the roof,
-        # smoke left of the badge pill, and two bright CREAM
-        # cars with gold roofs on a SHADE road (the v13
-        # dark-on-dark car, contrast 1.00, is now 9.57).
+        # and one bright CREAM car with a gold roof on a
+        # SHADE road (contrast 9.57, kept from v14). The
+        # mall name is not lettered on the scene in v15;
+        # the fact line already names it.
         _rect(d, _bbox(spec, "road band"), fill=SHADE)
         fx, fy, fw, fh = _bbox(spec, "mall facade + navy roof band")
-        _rect(d, (fx, fy, fw, fh), fill=CREAM, outline=DARK, width=1)
-        _rect(d, (fx, fy, fw, 8), fill=NAVY)
+        _rect(d, (fx, fy, fw, fh), fill=CREAM)
+        _rect(d, (fx, fy, fw, 10), fill=NAVY)
         for i in range(8):
-            wx = fx + 14 + i * 28
+            wx = fx + 16 + i * 30
             fill = DARK if i in (2, 6) else GOLD_LT
-            d.rectangle([wx, fy + 16, wx + 17, fy + 29], fill=fill)
+            d.rectangle([wx, fy + 20, wx + 19, fy + 37], fill=fill)
         bx, by, bw, bh = _bbox(spec, "roof burst")
         draw_burst_wide(d, bx + bw // 2, by + bh // 2, bw // 2, bh // 2)
-        sx, sy, sw2, sh2 = _bbox(spec, "smoke")
-        d.ellipse([sx, sy + 2, sx + 40, sy + sh2 - 2], fill=SMOKE_LT)
-        d.ellipse([sx + 24, sy, sx + sw2 - 1, sy + sh2 - 4],
-                  fill=SMOKE_LT)
-        cx, cy, cw, ch = _bbox(spec, "cars on the road")
-        for car_x in (cx, cx + 84):
-            d.rectangle([car_x + 10, cy, car_x + 41, cy + 7],
-                        fill=GOLD_LT, outline=DARK, width=1)
-            d.rectangle([car_x, cy + 6, car_x + 51, cy + ch - 1],
-                        fill=CREAM, outline=DARK, width=2)
-            d.rectangle([car_x + 47, cy + 9, car_x + 51, cy + 12],
-                        fill=GOLD)
-        f_lab = load_font(SANS_B, SIZE_SCENE_LABEL)
-        d.text((190, 86), "OASIS MALL · OBOLON", font=f_lab, fill=WHITE)
+        cx, cy, cw, ch = _bbox(spec, "car on the road")
+        d.rectangle([cx + 18, cy, cx + 73, cy + 7], fill=GOLD_LT)
+        d.rectangle([cx, cy + 6, cx + cw - 1, cy + ch - 1], fill=CREAM)
+        d.rectangle([cx + 86, cy + 9, cx + 94, cy + 14], fill=GOLD)
     elif key == "climate-gauge":
-        # Honest horizontal gauge: zero-baseline rail, red fill
-        # to 2.05, threshold tick at 2.00 with centred label,
-        # axis labels below, value text right of the numeral
-        # circle, sun clear of the pill.
+        # Honest horizontal gauge on a 260px plot: zero-
+        # baseline rail, red fill to 2.05 (ends x229),
+        # threshold tick at 2.00 (x224) with its label 2px
+        # above the tick, axis labels below, 28px value
+        # right of the numeral circle, sun clear of the pill.
         g = CLIMATE_GAUGE
         validate_chart_labels([g["value_label"], g["threshold_label"],
                                g["baseline_label"], g["zero_label"],
                                g["max_label"]])
-        f_val = load_font(SANS_B, SIZE_CHART_VALUE)
-        d.text((40, 10), g["value_label"], font=f_val, fill=RED)
+        f_val = load_font(SANS_B, SIZE_CHART_VALUE_GAUGE)
+        d.text((44, 8), g["value_label"], font=f_val, fill=RED)
         f_lab = load_font(SANS_B, SIZE_CHART_LABEL)
         tick_cx = g["plot_x"] + gauge_x(g["threshold"], g["plot_w"],
                                         g["scale_max"])
         tick_lab = g["threshold_label"]
-        d.text((tick_cx - text_w(d, tick_lab, f_lab) / 2, 36),
+        d.text((tick_cx - text_w(d, tick_lab, f_lab) / 2, 46),
                tick_lab, font=f_lab, fill=DARK)
-        _rect(d, g["rail"], fill=WHITE, outline=DARK, width=1)
+        _rect(d, g["rail"], fill=WHITE)
         _rect(d, g["fill"], fill=RED)
         tx, ty, tw2, th2 = g["tick"]
-        d.rectangle([tx - 2, ty, tx + 1, ty + th2 - 1], fill=DARK)
-        d.text((g["plot_x"], 74), g["zero_label"], font=f_lab, fill=DARK)
+        d.rectangle([tx, ty, tx + tw2 - 1, ty + th2 - 1], fill=DARK)
+        d.text((g["plot_x"], 88), g["zero_label"], font=f_lab, fill=DARK)
         max_lab = g["max_label"]
-        d.text((g["plot_x"] + g["plot_w"] - text_w(d, max_lab, f_lab),
-                74), max_lab, font=f_lab, fill=DARK)
+        d.text((276 - text_w(d, max_lab, f_lab), 88), max_lab,
+               font=f_lab, fill=DARK)
         base_lab = g["baseline_label"]
-        d.text((132 - text_w(d, base_lab, f_lab) / 2, 74), base_lab,
+        d.text((146 - text_w(d, base_lab, f_lab) / 2, 88), base_lab,
                font=f_lab, fill=MUTED)
         sun = _bbox(spec, "sun with teal ring")
-        d.ellipse([sun[0] + 5, sun[1] + 5, sun[0] + 34, sun[1] + 34],
+        d.ellipse([sun[0] + 5, sun[1] + 5, sun[0] + 30, sun[1] + 30],
                   fill=GOLD)
         d.ellipse([sun[0], sun[1], sun[0] + sun[2] - 1,
-                   sun[1] + sun[3] - 1], outline=TEAL, width=4)
+                   sun[1] + sun[3] - 1], outline=TEAL, width=5)
     elif key == "delhi-bars":
-        # Parliament dome (left) + honest zero-baseline vote
-        # bars 177 vs 65 filling the right two thirds, sun
-        # top-centre, sand ground line under the bars. The
-        # dome arc is clipped out of the numeral circle rect.
+        # Parliament dome with its region-colour flag (left)
+        # + honest zero-baseline vote bars 177 vs 65 on a
+        # 208px plot filling the right third, sun above the
+        # bars. Value labels are 20px: 177 inside its bar,
+        # 65 beside its bar.
         chart = DELHI_CHART
         validate_chart_labels(list(chart["labels"]))
         sx, sy, sw2, sh2 = _bbox(spec, "sun")
         d.ellipse([sx, sy, sx + sw2 - 1, sy + sh2 - 1], fill=GOLD)
-        d.pieslice([14, 24, 78, 56], 180, 360, fill=BROWN)
-        _rect(d, (10, 42, 72, 22), fill=CREAM)
+        dx, dy, dw, dh = _bbox(spec, "parliament dome building")
+        d.pieslice([dx + 8, dy, dx + dw - 8, dy + 34], 180, 360,
+                   fill=BROWN)
+        _rect(d, (dx + 4, dy + 22, dw - 8, 24), fill=CREAM)
         for i in range(5):
-            px = 16 + i * 14
-            d.rectangle([px, 46, px + 7, 63], fill=BROWN)
-        _rect(d, (6, 64, 80, 4), fill=BROWN)
-        fx, fy, fw, fh = _bbox(spec, "flag")
-        d.rectangle([fx, fy, fx + 3, fy + fh - 1], fill=DARK)
-        d.rectangle([fx + 4, fy, fx + fw - 1, fy + 11], fill=S_ASIA_C)
-        d.rectangle([4, 4, 33, 33], fill=MAPBG)
-        _rect(d, (92, 97, 228, 4), fill=SAND)
-        _rect(d, chart["axis"], fill=DARK)
-        f_lab = load_font(SANS_B, SIZE_CHART_LABEL)
+            px = dx + 12 + i * 16
+            d.rectangle([px, dy + 27, px + 8, dy + 45], fill=BROWN)
+        _rect(d, (dx, dy + dh - 6, dw, 6), fill=BROWN)
+        d.rectangle([dx + 44, dy, dx + 49, dy + 20], fill=DARK)
+        d.rectangle([dx + 50, dy, dx + 74, dy + 11], fill=S_ASIA_C)
+        f_lab = load_font(SANS_B, SIZE_CHART_VALUE_BAR)
         bw177 = bar_w(177, 177, chart["plot_w"])
         d.rectangle([chart["plot_x"], chart["bar177_y"],
                      chart["plot_x"] + bw177 - 1,
                      chart["bar177_y"] + chart["bar_h"] - 1], fill=NAVY)
-        d.text((chart["plot_x"] + 4, chart["bar177_y"] + 6),
-               chart["labels"][0], font=f_lab, fill=WHITE)
+        d.text((124, 54), chart["labels"][0], font=f_lab, fill=WHITE)
         bw65 = bar_w(65, 177, chart["plot_w"])
         d.rectangle([chart["plot_x"], chart["bar65_y"],
                      chart["plot_x"] + bw65 - 1,
                      chart["bar65_y"] + chart["bar_h"] - 1],
                     fill=S_ASIA_C)
-        d.text((chart["plot_x"] + bw65 + 4, chart["bar65_y"] + 6),
-               chart["labels"][1], font=f_lab, fill=INK)
+        d.text((198, 87), chart["labels"][1], font=f_lab, fill=INK)
     elif key == "kim-train":
-        # Departing train panorama: one long train with a red
-        # stripe and lit windows on the rail band, station
-        # sign at the right end.
+        # Departing train: one long train with a red stripe
+        # and four lit windows on the rail band.
         _rect(d, _bbox(spec, "rail band"), fill=DARK)
         tx, ty, tw2, th2 = _bbox(spec, "train with red stripe")
-        _rect(d, (tx, ty + 2, tw2, th2 - 2), fill=GREEN, outline=DARK,
-              width=1)
-        _rect(d, (tx, ty + 8, tw2, 4), fill=RED)
-        for i in range(7):
-            wx = tx + 10 + i * 27
-            d.rectangle([wx, ty + 13, wx + 17, ty + 17], fill=GOLD_LT)
-        sx, sy, sw2, sh2 = _bbox(spec, "station sign")
-        _rect(d, (sx, sy, sw2, 13), fill=SHADE)
-        d.rectangle([sx + 4, sy + 4, sx + sw2 - 5, sy + 7], fill=GOLD_LT)
-        d.rectangle([sx + 16, sy + 13, sx + 19, sy + sh2 - 1],
-                    fill=SHADE)
+        _rect(d, (tx, ty, tw2, th2), fill=GREEN)
+        _rect(d, (tx, ty + 12, tw2, 5), fill=RED)
+        for i in range(4):
+            wx = tx + 16 + i * 46
+            d.rectangle([wx, ty + 5, wx + 24, ty + 11], fill=GOLD_LT)
+        d.rectangle([tx + 8, ty + th2 - 6, tx + 28, ty + th2 - 1],
+                    fill=DARK)
+        d.rectangle([tx + tw2 - 28, ty + th2 - 6, tx + tw2 - 8,
+                     ty + th2 - 1], fill=DARK)
     elif key == "nepal-flood":
-        # Flooded valley panorama: house with a region-colour
-        # roof right of the numeral circle, hill band, then
-        # the honest composition bar 3,292 / 623.
+        # Flooded valley: house with a region-colour roof, a
+        # hill, then the honest composition bar 3,292 / 623
+        # (segments 177/33) with 20px value labels above the
+        # bar, clear of house, hill and bar by at least 3px.
         bar = NEPAL_BAR
         validate_chart_labels(list(bar["labels"]))
-        d.polygon([(8, 36), (90, 28), (180, 28), (188, 36)],
-                  fill=SKY_DAWN)
-        d.rectangle([100, 34, 188, 35], fill=SEA_LT)
         hx, hy, hw, hh = _bbox(spec, "house with region roof")
-        _rect(d, (hx + 4, hy + 10, 30, 14), fill=CREAM, outline=DARK,
-              width=1)
-        d.polygon([(hx, hy + 12), (hx + 19, hy), (hx + hw - 1, hy + 12)],
-                  fill=S_ASIA_C, outline=DARK, width=1)
-        d.rectangle([hx + 16, hy + 16, hx + 23, hy + hh - 1], fill=BROWN)
+        d.polygon([(hx, hy + 11), (hx + 24, hy), (hx + hw - 1, hy + 11)],
+                  fill=S_ASIA_C)
+        _rect(d, (hx + 6, hy + 11, 36, 11), fill=CREAM)
+        d.rectangle([hx + 20, hy + 15, hx + 27, hy + hh - 1], fill=BROWN)
+        gx, gy, gw, gh = _bbox(spec, "hill")
+        d.polygon([(gx, gy + gh - 1), (gx + 30, gy), (gx + gw - 20, gy),
+                   (gx + gw - 1, gy + gh - 1)], fill=SKY_DAWN)
         widths = segment_widths(bar["parts"], bar["plot_w"])
         bx = bar["plot_x"]
-        f_seg = load_font(SANS_B, SIZE_CHART_LABEL)
-        for seg_w, label, fill, ink in zip(
-                widths, bar["labels"], (NAVY, GOLD), (WHITE, INK)):
+        for seg_w, fill in zip(widths, (NAVY, GOLD)):
             d.rectangle([bx, bar["bar_y"], bx + seg_w - 1,
                          bar["bar_y"] + bar["bar_h"] - 1], fill=fill)
-            d.text((bx + seg_w / 2 - text_w(d, label, f_seg) / 2,
-                    bar["bar_y"] + 2), label, font=f_seg, fill=ink)
             bx += seg_w
-        d.rectangle([bar["plot_x"], bar["bar_y"],
-                     bar["plot_x"] + bar["plot_w"] - 1,
-                     bar["bar_y"] + bar["bar_h"] - 1],
-                    outline=DARK, width=1)
+        f_seg = load_font(SANS_B, SIZE_CHART_VALUE_BAR)
+        d.text((102 - text_w(d, bar["labels"][0], f_seg) / 2, 30),
+               bar["labels"][0], font=f_seg, fill=INK)
+        d.text((207 - text_w(d, bar["labels"][1], f_seg) / 2, 30),
+               bar["labels"][1], font=f_seg, fill=INK)
     elif key == "riyadh-tower":
         # Lit tower at night over a skyline band, burst at
-        # its left, moon. The one night scene.
+        # its left. The one night scene.
         _rect(d, _bbox(spec, "skyline band"), fill=BROWN)
-        for bx2, bh2 in ((8, 6), (52, 9), (150, 7), (196, 10), (228, 6)):
-            d.rectangle([bx2, 44 - bh2, bx2 + 12, 43], fill=BROWN)
-        mx, my, mw, mh = _bbox(spec, "moon")
-        d.ellipse([mx, my, mx + mw - 1, my + mh - 1], fill=GOLD_LT)
+        for bx2, bh2 in ((8, 8), (60, 12), (170, 10), (214, 14)):
+            d.rectangle([bx2, 58 - bh2, bx2 + 16, 57], fill=BROWN)
         bx, by, bw, bh = _bbox(spec, "burst")
         draw_burst_wide(d, bx + bw // 2, by + bh // 2, bw // 2, bh // 2)
         tx, ty, tw2, th2 = _bbox(spec, "tower")
         d.polygon([(tx + 4, ty + th2 - 1), (tx + 12, ty),
-                   (tx + 38, ty), (tx + 46, ty + th2 - 1)], fill=CREAM)
-        d.rectangle([tx + 16, ty + 5, tx + 23, ty + 10], fill=GOLD_LT)
-        d.rectangle([tx + 24, ty + 12, tx + 31, ty + 17], fill=GOLD_LT)
+                   (tx + 40, ty), (tx + 48, ty + th2 - 1)], fill=CREAM)
+        d.rectangle([tx + 14, ty + 8, tx + 23, ty + 15], fill=GOLD_LT)
+        d.rectangle([tx + 28, ty + 20, tx + 37, ty + 27], fill=GOLD_LT)
     elif key == "huang-chip":
-        # Senate block (left) with its name on the base band,
-        # one big pinned chip (right) on a gold circuit trace.
-        cx, cy, cw, ch = _bbox(spec, "circuit trace")
-        d.rectangle([cx, cy + 4, cx + cw - 1, cy + 7], fill=GOLD)
-        d.polygon([(28, 36), (104, 28), (180, 36)], fill=GREY)
-        _rect(d, (28, 36, 152, 14), fill=SHADE)
+        # Senate block (left) with its name lettered on it,
+        # one big pinned chip (right).
+        sx, sy, sw2, sh2 = _bbox(spec, "senate building")
+        d.polygon([(sx, sy + 10), (sx + sw2 // 2, sy),
+                   (sx + sw2 - 1, sy + 10)], fill=GREY)
+        _rect(d, (sx, sy + 10, sw2, sh2 - 10), fill=SHADE)
         for i in range(6):
-            col_x = 38 + i * 24
-            d.rectangle([col_x, 37, col_x + 6, 49], fill=CREAM)
+            col_x = sx + 10 + i * 23
+            d.rectangle([col_x, sy + 12, col_x + 7, sy + 26], fill=CREAM)
         # Solid patch behind the name so the columns do not
         # stripe through the SENATE text.
-        _rect(d, (72, 39, 64, 11), fill=SHADE)
+        _rect(d, (sx + 40, sy + 13, 64, 13), fill=SHADE)
         f_lab = load_font(SANS_B, SIZE_SCENE_LABEL)
         lab = "SENATE"
-        d.text((104 - text_w(d, lab, f_lab) / 2, 38), lab, font=f_lab,
+        d.text((106 - text_w(d, lab, f_lab) / 2, 40), lab, font=f_lab,
                fill=WHITE)
         chx, chy, chw, chh = _bbox(spec, "chip")
-        for pin_y in (34, 40, 46):
-            d.rectangle([chx - 8, pin_y, chx - 1, pin_y + 3], fill=GOLD)
-        _rect(d, (chx, chy, chw, chh), fill=SEA, outline=DARK, width=2)
-        _rect(d, (chx + 10, chy + 6, 24, 8), fill=CREAM)
+        for pin_y in (chy + 6, chy + 17, chy + 28):
+            d.rectangle([chx - 8, pin_y, chx - 1, pin_y + 4], fill=GOLD)
+            d.rectangle([chx + chw, pin_y, chx + chw + 7, pin_y + 4],
+                        fill=GOLD)
+        _rect(d, (chx, chy, chw, chh), fill=SEA)
+        _rect(d, (chx + 10, chy + 12, 24, 16), fill=CREAM)
     elif key == "clipper-earth":
         # Spacecraft with solar wings above an Earth disc,
-        # teal orbit arc sweeping to the craft (the arc stays
-        # at y>=28 right of x147, clear of the badge pill),
-        # Jupiter at the right.
-        d.line([(28, 48), (48, 32), (85, 24), (125, 28), (165, 38),
-                (198, 48)], fill=TEAL, width=4, joint="curve")
+        # teal orbit arc (stroke 6) sweeping from the disc
+        # to the craft, all ink at x>=34.
+        d.line([(44, 58), (70, 34), (110, 24), (150, 28), (190, 40),
+                (218, 56)], fill=TEAL, width=6, joint="curve")
         ex, ey, ew, eh = _bbox(spec, "earth disc")
         d.ellipse([ex, ey, ex + ew - 1, ey + eh - 1], fill=SEA)
-        d.ellipse([42, 38, 62, 46], fill=GREEN)
+        d.ellipse([ex + 10, ey + 12, ex + 34, ey + 26], fill=GREEN)
         sx, sy, sw2, sh2 = _bbox(spec, "spacecraft")
-        d.rectangle([sx, sy + 4, sx + 29, sy + 11], fill=NAVY)
-        d.rectangle([sx + 60, sy + 4, sx + sw2 - 1, sy + 11], fill=NAVY)
-        _rect(d, (sx + 30, sy, 30, sh2), fill=CREAM, outline=DARK,
-              width=1)
-        jx, jy, jw, jh = _bbox(spec, "jupiter")
-        d.ellipse([jx, jy, jx + jw - 1, jy + jh - 1], fill=SAND)
-        d.rectangle([jx + 2, jy + 6, jx + jw - 3, jy + 9], fill=BROWN)
+        d.rectangle([sx, sy + 10, sx + 34, sy + 19], fill=NAVY)
+        d.rectangle([sx + 70, sy + 10, sx + sw2 - 1, sy + 19], fill=NAVY)
+        _rect(d, (sx + 36, sy, 32, sh2), fill=CREAM)
+        d.rectangle([sx + 46, sy + 8, sx + 57, sy + 17], fill=NAVY)
     elif key == "gaza-tents":
         # Three tents in rain over a flood band at their feet.
         _rect(d, _bbox(spec, "water band"), fill=SEA)
-        for tx in (28, 90, 152):
-            d.polygon([(tx, 48), (tx + 31, 28), (tx + 62, 48)],
-                      fill=CREAM, outline=BROWN, width=2)
-            d.polygon([(tx + 21, 48), (tx + 31, 36), (tx + 41, 48)],
+        for tx in (34, 96, 158):
+            d.polygon([(tx, 60), (tx + 29, 28), (tx + 58, 60)],
+                      fill=CREAM)
+            d.polygon([(tx + 19, 60), (tx + 29, 42), (tx + 39, 60)],
                       fill=BROWN)
-        for rx, ry in ((36, 8), (56, 8), (76, 8), (96, 10)):
-            d.line([rx, ry, rx - 6, ry + 16], fill=SEA_LT, width=4)
-        d.line([40, 51, 110, 51], fill=SEA_LT, width=4)
+        for rx in (52, 82, 112, 142):
+            d.line([rx, 8, rx - 7, 23], fill=SEA_LT, width=5)
     elif key == "seoul-court":
-        # Courthouse panorama with pediment, columns, flag
-        # and steps.
+        # Courthouse with pediment, columns, flag and steps,
+        # all inside the courthouse bbox.
         fx, fy, fw, fh = _bbox(spec, "flag")
-        d.rectangle([fx, fy, fx + 3, fy + fh - 1], fill=DARK)
-        d.rectangle([fx + 4, fy, fx + fw - 1, fy + 10], fill=RED)
-        d.polygon([(28, 36), (113, 28), (198, 36)], fill=SHADE)
+        d.rectangle([fx, fy, fx + 4, fy + fh + 8], fill=DARK)
+        d.rectangle([fx + 5, fy, fx + fw - 1, fy + 11], fill=RED)
+        cx, cy, cw, ch = _bbox(spec, "courthouse")
+        d.polygon([(cx, cy + 10), (cx + cw // 2, cy),
+                   (cx + cw - 1, cy + 10)], fill=SHADE)
         for i in range(6):
-            col_x = 40 + i * 26
-            d.rectangle([col_x, 36, col_x + 9, 47], fill=CREAM)
-        _rect(d, (28, 44, 170, 6), fill=SHADE)
-        _rect(d, (48, 48, 144, 3), fill=SHADE)
-        _rect(d, (40, 51, 160, 3), fill=SHADE)
+            col_x = cx + 12 + i * 26
+            d.rectangle([col_x, cy + 12, col_x + 9, cy + 27], fill=CREAM)
+        _rect(d, (cx, cy + 27, cw, 5), fill=SHADE)
+        _rect(d, (cx + 16, cy + 32, cw - 32, 4), fill=SHADE)
     elif key == "haiti-ship":
         # Patrol ship arriving by sea, shore headquarters at
-        # the right, sun and wave band.
+        # the right, wave band at their feet.
         _rect(d, _bbox(spec, "wave band"), fill=SEA)
-        sx, sy, sw2, sh2 = _bbox(spec, "sun")
-        d.ellipse([sx, sy, sx + sw2 - 1, sy + sh2 - 1], fill=GOLD)
-        d.polygon([(28, 40), (178, 40), (166, 48), (40, 48)], fill=DARK)
-        _rect(d, (90, 30, 36, 10), fill=WHITE, outline=DARK, width=1)
-        d.rectangle([96, 33, 103, 37], fill=NAVY)
-        d.rectangle([110, 33, 117, 37], fill=NAVY)
-        d.rectangle([106, 24, 109, 29], fill=DARK)
+        sx, sy, sw2, sh2 = _bbox(spec, "ship")
+        d.polygon([(sx, sy + 14), (sx + sw2 - 1, sy + 14),
+                   (sx + sw2 - 16, sy + sh2 - 1), (sx + 14, sy + sh2 - 1)],
+                  fill=DARK)
+        _rect(d, (sx + 56, sy + 4, 44, 10), fill=WHITE)
+        d.rectangle([sx + 64, sy + 6, sx + 73, sy + 12], fill=NAVY)
+        d.rectangle([sx + 82, sy + 6, sx + 91, sy + 12], fill=NAVY)
+        d.rectangle([sx + 76, sy, sx + 81, sy + 3], fill=DARK)
         hx, hy, hw, hh = _bbox(spec, "shore headquarters")
-        _rect(d, (hx, hy, hw, 8), fill=LATAM_C)
-        _rect(d, (hx + 4, hy + 8, 36, 14), fill=CREAM, outline=DARK,
-              width=1)
-        d.line([40, 51, 110, 51], fill=WHITE, width=4)
-        d.line([150, 51, 220, 51], fill=SEA_LT, width=4)
+        _rect(d, (hx, hy, hw, 10), fill=LATAM_C)
+        _rect(d, (hx + 4, hy + 10, 32, hh - 10), fill=CREAM)
+        d.rectangle([hx + 15, hy + 20, hx + 24, hy + hh - 1], fill=BROWN)
     elif key == "ecs-patrol":
-        # Wide banner: patrol ship with a red stripe, mast
-        # and flag, a distant ship, sea and wake band.
-        d.rectangle([0, 30, w - 1, 35], fill=SEA)
-        _rect(d, _bbox(spec, "wake band"), fill=SEA_LT)
-        d.polygon([(380, 30), (440, 30), (432, 36), (388, 36)],
-                  fill=GREY)
-        _rect(d, (398, 26, 24, 4), fill=GREY)
-        d.polygon([(40, 30), (360, 30), (340, 36), (60, 36)], fill=SHADE)
-        _rect(d, (60, 32, 280, 3), fill=RED)
-        _rect(d, (150, 22, 40, 8), fill=WHITE, outline=DARK, width=1)
-        d.rectangle([168, 10, 171, 21], fill=DARK)
-        d.rectangle([172, 10, 191, 16], fill=RED)
-        d.line([60, 38, 180, 38], fill=WHITE, width=4)
+        # Wide side scene: patrol ship with a red stripe,
+        # mast and flag clear of the numeral circle (hull
+        # y34..52, mast x70..94), sea band below.
+        _rect(d, _bbox(spec, "sea band"), fill=SEA)
+        d.line([16, 54, 70, 54], fill=SEA_LT, width=5)
+        d.line([96, 57, 150, 57], fill=SEA_LT, width=5)
+        sx, sy, sw2, sh2 = _bbox(spec, "patrol ship")
+        d.polygon([(12, 34), (144, 34), (132, 52), (24, 52)], fill=SHADE)
+        _rect(d, (24, 40, 108, 5), fill=RED)
+        _rect(d, (62, 24, 36, 10), fill=WHITE)
+        d.rectangle([68, 27, 76, 32], fill=NAVY)
+        d.rectangle([84, 27, 92, 32], fill=NAVY)
+        d.rectangle([78, 14, 83, 23], fill=DARK)
+        d.rectangle([84, 14, 94, 20], fill=RED)
     elif key == "mauritania-boat":
-        # Wide banner: sailing boat arriving at a sand shore,
-        # muted dawn sky. No human figures.
-        d.rectangle([0, 30, w - 1, h - 1], fill=SEA)
-        d.polygon([(40, 30), (340, 30), (320, 36), (60, 36)], fill=BROWN)
-        d.rectangle([178, 8, 181, 29], fill=DARK)
-        d.polygon([(182, 10), (182, 28), (210, 28)], fill=WHITE)
-        d.line([184, 16, 202, 26], fill=GREEN, width=4)
+        # Wide side scene: sailing boat arriving at a sand
+        # shore, muted dawn sky. No human figures.
+        d.rectangle([0, 50, w - 1, h - 1], fill=SEA)
+        bx, by, bw, bh = _bbox(spec, "boat")
+        d.polygon([(bx, by), (bx + bw - 1, by), (bx + bw - 14, by + bh - 1),
+                   (bx + 12, by + bh - 1)], fill=BROWN)
+        d.rectangle([72, 8, 77, 35], fill=DARK)
+        d.polygon([(78, 10), (78, 34), (96, 34)], fill=WHITE)
+        d.polygon([(71, 14), (71, 34), (56, 34)], fill=WHITE)
+        d.line([79, 18, 92, 30], fill=GREEN, width=5)
         sx, sy, sw2, sh2 = _bbox(spec, "shore")
-        _rect(d, (sx, sy, sw2, sh2), fill=SAND)
-        d.polygon([(sx, sy + 6), (sx + 35, sy), (sx + sw2 - 1, sy + 6)],
+        d.polygon([(sx, sy + 8), (sx + 14, sy), (sx + sw2 - 1, sy + 6),
+                   (sx + sw2 - 1, sy + sh2 - 1), (sx, sy + sh2 - 1)],
                   fill=SAND)
-        d.line([60, 38, 180, 38], fill=SEA_LT, width=4)
     return layer
 
 
@@ -1308,108 +1257,85 @@ CHIP_SQUARE = {"CONFIRMED": GREEN, "REPORTED": GOLD, "CLAIM": RED}
 
 
 def draw_badge_pill(draw, p, x, scene_y):
-    """Unit-labelled badge pill at the scene's top-right
-    corner: opaque white pill inset 6px from the scene's top
-    and right edges. The pill width is the measured badge
-    text plus 20px and must equal the locked SCENE_SPECS
+    """Unit-labelled badge pill at the hero scene's
+    top-right corner (panels 1-3 only in v15): opaque white
+    pill inset 6px from the scene's top and right edges,
+    height 24. The pill width is the measured badge text
+    plus 20px and must equal the locked SCENE_SPECS
     pill_rect, so scene ink stays out of the pill zone."""
-    tier = tier_of(p)
-    size = {"hero": SIZE_BADGE_HERO, "medium": SIZE_BADGE_MED,
-            "wide": SIZE_BADGE_WIDE}[tier]
-    pill_h = {"hero": BADGE_PILL_H_HERO, "medium": BADGE_PILL_H_MED,
-              "wide": BADGE_PILL_H_WIDE}[tier]
+    if not p["badge"]:
+        return
     scene_w = card_w_of(p)
-    f_badge = load_font(SANS_B, size)
+    f_badge = load_font(SANS_B, SIZE_BADGE_HERO)
     pill_w = round(text_w(draw, p["badge"], f_badge)) + 20
     locked = SCENE_SPECS[p["scene"]]["pill_rect"]
     if (scene_w - BADGE_PILL_INSET - pill_w, BADGE_PILL_INSET,
-            pill_w, pill_h) != locked:
+            pill_w, BADGE_PILL_H) != locked:
         raise ValueError(f"badge {p['badge']!r} pill "
                          f"{(scene_w - BADGE_PILL_INSET - pill_w, pill_w)}"
                          f" != locked {locked}")
     pill_x = x + locked[0]
     pill_y = scene_y + locked[1]
     draw.rounded_rectangle([pill_x, pill_y, pill_x + pill_w - 1,
-                            pill_y + pill_h - 1], 6,
+                            pill_y + BADGE_PILL_H - 1], 6,
                            fill=WHITE, outline=NAVY, width=2)
-    draw.text((pill_x + pill_w / 2, pill_y + pill_h / 2),
+    draw.text((pill_x + pill_w / 2, pill_y + BADGE_PILL_H / 2),
               p["badge"], font=f_badge, fill=NAVY, anchor="mm")
 
 
 def draw_numeral_circle(draw, p, x, y):
     """Numbered region circle at the scene's top-left corner
-    (PLAN v14 section 4): region-colour disc, white outline,
-    white numeral. It ties each panel to its map pin."""
+    (PLAN v15 section 4): region-colour disc (diameter 28
+    on heroes, 24 elsewhere), white outline, white numeral.
+    It ties each panel to its map pin."""
     tier = tier_of(p)
     if tier == "hero":
-        cx, cy, r = x + 19, y + 19, 13
+        cx, cy, r = x + 20, y + 20, 14
         f_num = load_font(SANS_B, SIZE_NUMERAL_HERO)
     else:
-        cx, cy, r = x + 16, y + 16, 10
+        cx, cy, r = x + 18, y + 18, 12
         f_num = load_font(SANS_B, SIZE_NUMERAL_MED)
     draw.ellipse([cx - r, cy - r, cx + r, cy + r],
                  fill=REGION_COLORS[p["region"]], outline=WHITE, width=2)
     draw.text((cx, cy), str(p["n"]), font=f_num, fill=WHITE, anchor="mm")
 
 
-def draw_source_pill(draw, p, x, pil_y):
-    """Source + status + peg pill at the card foot: chip
-    square, source outlet, status word and the full peg word
-    (TODAY red, UPDATE navy). Status and peg are printed
-    words, never colour alone."""
-    tier = tier_of(p)
-    size = {"hero": SIZE_PILL_HERO, "medium": SIZE_PILL_MED,
-            "wide": SIZE_PILL_WIDE}[tier]
-    pill_h = PILL_H_WIDE if tier == "wide" else PILL_H
+def draw_source_row(draw, p, x, src_y):
+    """Plain source row at the card foot (PLAN v15 section
+    2.4): an 8px chip square, then source, status chip and
+    the one-word peg (TODAY red, UPDATE navy), dot-
+    separated, with no boxed pill around them. Status and
+    peg are printed words, never colour alone. Overflow is
+    a build failure."""
     text_w_card = text_w_of(p)
-    f_src = load_font(SANS_SB, size)
-    f_b = load_font(SANS_B, size)
-    src_w = text_w(draw, p["src"], f_src)
-    chip_w = text_w(draw, p["chip"], f_b)
-    peg_w = text_w(draw, p["peg"], f_b)
-    pill_w = PILL_CHROME + src_w + chip_w + peg_w
-    if pill_w > text_w_card:
-        raise ValueError(f"panel {p['n']} source pill {pill_w:.0f}px "
+    f_src = load_font(SANS_SB, SIZE_SRC)
+    f_b = load_font(SANS_B, SIZE_SRC)
+    segs = source_segments(p)
+    fonts = [f_src, f_b, f_b, f_b, f_b]
+    row_w = 8 + 4 + sum(text_w(draw, t, f)
+                        for (t, _c), f in zip(segs, fonts))
+    if row_w > text_w_card:
+        raise ValueError(f"panel {p['n']} source row {row_w:.0f}px "
                          f"> {text_w_card}px")
-    pill_x = x + PAD
-    draw.rounded_rectangle([pill_x, pil_y, pill_x + pill_w - 1,
-                            pil_y + pill_h - 1], 7, fill=CREAM,
-                           outline=LAND_LINE, width=1)
-    if tier == "wide":
-        # 10px pill: chip square and text centred vertically.
-        cy = pil_y + pill_h / 2
-        draw.rectangle([pill_x + 4, cy - 4, pill_x + 11, cy + 3],
-                       fill=CHIP_SQUARE[p["chip"]])
-        tx = pill_x + 15
-        draw.text((tx, cy), p["src"], font=f_src, fill=MUTED,
-                  anchor="lm")
-        tx += src_w + 4
-        draw.text((tx, cy), p["chip"], font=f_b, fill=INK, anchor="lm")
-        tx += chip_w + 4
-        draw.text((tx, cy), p["peg"], font=f_b,
-                  fill=RED if p["peg"] == "TODAY" else NAVY, anchor="lm")
-        return
-    draw.rectangle([pill_x + 4, pil_y + 3, pill_x + 11, pil_y + 10],
+    draw.rectangle([x, src_y + 4, x + 7, src_y + 11],
                    fill=CHIP_SQUARE[p["chip"]])
-    tx = pill_x + 15
-    draw.text((tx, pil_y), p["src"], font=f_src, fill=MUTED)
-    tx += src_w + 4
-    draw.text((tx, pil_y), p["chip"], font=f_b, fill=INK)
-    tx += chip_w + 4
-    draw.text((tx, pil_y), p["peg"], font=f_b,
-              fill=RED if p["peg"] == "TODAY" else NAVY)
+    tx = x + 12
+    for (text, colour), f in zip(segs, fonts):
+        draw.text((tx, src_y), text, font=f, fill=colour)
+        tx += text_w(draw, text, f)
 
 
 def draw_card(img, draw, p, x, y, kind):
-    """One story card (PLAN v14 section 2.5): full-bleed
-    scene layer at the card top with a unit-labelled badge
-    and a numbered region circle, kicker below the scene,
-    headline, facts, WHY on the three heroes, source pill
-    at the foot. Draw order: white card, pasted scene, the
-    single tier border over both (NAVY 2px heroes, RULE 1px
-    medium/wide), badge, circle, then text. One-line
-    headlines and facts are centred in their two-line zones
-    on hero/medium cards; wide banners are one line each.
+    """One story card (PLAN v15 section 2.4): hero/medium
+    cards carry a full-bleed scene layer at the card top,
+    wide cards a 160x62 scene at the card's left edge with
+    text starting at x+170. Each card shows at most three
+    label elements: the numbered region circle, one kicker
+    line, one plain source row (plus a unit badge on the
+    three heroes). Draw order: white card, pasted scene,
+    the single tier border over both (NAVY 2px heroes,
+    RULE 1px medium/wide), badge, circle, then text.
+    One-line facts are centred in their two-line zones.
     Missing data keys raise KeyError: a half-rendered card
     is a build failure, never a quiet blank."""
     tier = tier_of(p)
@@ -1418,133 +1344,130 @@ def draw_card(img, draw, p, x, y, kind):
     scene_h = scene_h_of(p)
     if tier == "hero":
         h = HERO_H
-        kicker_dy, kicker_size = HERO_KICKER_DY, SIZE_KICKER_HERO
+        kicker_dy = HERO_KICKER_DY
         head_dy, head_step, head_size = (HERO_HEAD_DY, HERO_HEAD_STEP,
                                          SIZE_HERO_HEAD)
-        fact_dy, fact_step, fact_size = (HERO_FACT_DY, HERO_FACT_STEP,
-                                         SIZE_FACT_HERO)
-        pil_y = HERO_PIL_Y
+        fact_dy, fact_step = HERO_FACT_DY, HERO_FACT_STEP
+        src_y = HERO_SRC_DY
+        text_x = x + PAD
         head_max = fact_max = 2
     elif tier == "medium":
         h = MED_H
-        kicker_dy, kicker_size = MED_KICKER_DY, SIZE_KICKER_MED
+        kicker_dy = MED_KICKER_DY
         head_dy, head_step, head_size = (MED_HEAD_DY, MED_HEAD_STEP,
                                          SIZE_PANEL_HEAD)
-        fact_dy, fact_step, fact_size = (MED_FACT_DY, MED_FACT_STEP,
-                                         SIZE_FACT)
-        pil_y = MED_PIL_Y
+        fact_dy, fact_step = MED_FACT_DY, MED_FACT_STEP
+        src_y = MED_SRC_DY
+        text_x = x + PAD
         head_max = fact_max = 2
     else:
         h = WIDE_H
-        kicker_dy, kicker_size = WIDE_KICKER_DY, SIZE_KICKER_WIDE
+        kicker_dy = WIDE_KICKER_DY
         head_dy, head_step, head_size = WIDE_HEAD_DY, 0, SIZE_WIDE_HEAD
-        fact_dy, fact_step, fact_size = WIDE_FACT_DY, 0, SIZE_WIDE_FACT
-        pil_y = WIDE_PIL_Y
+        fact_dy, fact_step = WIDE_FACT_DY, 0
+        src_y = WIDE_SRC_DY
+        text_x = x + WIDE_TEXT_DX
         head_max = fact_max = 1
     draw.rectangle([x, y, x + w - 1, y + h - 1], fill=WHITE)
-    draw_scene(img, draw, p["scene"], x, y, w, scene_h)
+    if tier == "wide":
+        draw_scene(img, draw, p["scene"], x, y, WIDE_SCENE_W, scene_h)
+    else:
+        draw_scene(img, draw, p["scene"], x, y, w, scene_h)
     if tier == "hero":
         draw.rectangle([x, y, x + w - 1, y + h - 1], outline=NAVY, width=2)
     else:
         draw.rectangle([x, y, x + w - 1, y + h - 1], outline=RULE, width=1)
     draw_badge_pill(draw, p, x, y)
     draw_numeral_circle(draw, p, x, y)
-    f_kicker = load_font(SANS_B, kicker_size)
-    tx = x + PAD
+    f_kicker = load_font(SANS_B, SIZE_KICKER)
+    tx = text_x
     for text, colour in kicker_segments(p):
         draw.text((tx, y + kicker_dy), text, font=f_kicker, fill=colour)
         tx += text_w(draw, text, f_kicker)
-    if tx - (x + PAD) > text_w_card:
+    if tx - text_x > text_w_card:
         raise ValueError(f"panel {p['n']} kicker overflows")
     f_head = load_font(SERIF_B, head_size)
     head_lines = wrap_strict(draw, p["head"], f_head, text_w_card,
                              head_max)
-    ty = y + head_dy + (HEAD_1LINE_OFFSETS[tier]
-                        if len(head_lines) == 1 else 0)
+    ty = y + head_dy
     for line in head_lines:
-        draw.text((x + PAD, ty), line, font=f_head, fill=INK)
+        draw.text((text_x, ty), line, font=f_head, fill=INK)
         ty += head_step
-    f_fact = load_font(SANS_SB, fact_size)
+    f_fact = load_font(SANS_SB, SIZE_FACT)
     fact_lines = wrap_strict(draw, p["facts"], f_fact, text_w_card,
                              fact_max)
     fy = y + fact_dy + (FACT_1LINE_OFFSETS[tier]
                         if len(fact_lines) == 1 else 0)
     for line in fact_lines:
-        draw.text((x + PAD, fy), line, font=f_fact, fill=INK)
+        draw.text((text_x, fy), line, font=f_fact, fill=INK)
         fy += fact_step
     if p["why"]:
         f_why = load_font(SANS_SB, SIZE_WHY)
-        for line in wrap_strict(draw, p["why"], f_why, text_w_card, 1):
-            draw.text((x + PAD, y + HERO_WHY_DY), line, font=f_why,
-                      fill=NAVY)
-    draw_source_pill(draw, p, x, y + pil_y)
-
-
-def draw_tier_label(draw, text, band_y, band_h):
-    """Tier label with a rule line (PLAN v14 section 2.2):
-    12px bold navy text centred in its band, rule from
-    10px after the text to x1012 at the ink midline."""
-    f_lab = load_font(SANS_B, SIZE_TIER_LABEL)
-    box = draw.textbbox((0, 0), text, font=f_lab)
-    ink_h = box[3] - box[1]
-    draw_y = band_y + round((band_h - ink_h) / 2) - box[1]
-    draw.text((MARGIN, draw_y), text, font=f_lab, fill=NAVY)
-    mid_y = draw_y + (box[1] + box[3]) // 2
-    rule_x0 = MARGIN + (box[2] - box[0]) + 10
-    draw.line([rule_x0, mid_y, 1012, mid_y], fill=RULE, width=1)
+        f_why_b = load_font(SANS_B, SIZE_WHY)
+        why_w = (text_w(draw, "WHY ", f_why_b)
+                 + text_w(draw, p["why"], f_why))
+        if why_w > text_w_card:
+            raise ValueError(f"panel {p['n']} WHY {why_w:.0f}px "
+                             f"> {text_w_card}px")
+        draw.text((text_x, y + HERO_WHY_DY), "WHY ", font=f_why_b,
+                  fill=NAVY)
+        draw.text((text_x + text_w(draw, "WHY ", f_why_b),
+                   y + HERO_WHY_DY), p["why"], font=f_why, fill=NAVY)
+    draw_source_row(draw, p, text_x, y + src_y)
 
 
 def draw_masthead(draw):
+    """Navy masthead (55px): serif 40px date, subline, and
+    the two badge lines as plain right-aligned gold text
+    (no boxed pill in v15), red rule in the gap below."""
     draw.rectangle([0, 0, W - 1, MASTHEAD_H - 1], fill=NAVY)
     f_date = load_font(SERIF_B, SIZE_DATE)
-    if MARGIN + text_w(draw, DATE_TEXT, f_date) >= BADGE_X0:
-        raise ValueError("masthead date reaches the badge pill")
+    date_end = MARGIN + text_w(draw, DATE_TEXT, f_date)
+    if date_end >= 880:
+        raise ValueError("masthead date reaches the badge text")
     draw.text((MARGIN, DATE_DY), DATE_TEXT, font=f_date, fill=WHITE)
     f_sub = load_font(SANS_SB, SIZE_SUBLINE)
-    if text_w(draw, SUBLINE, f_sub) > BADGE_X0 - MARGIN:
-        raise ValueError("masthead subline reaches the badge pill")
+    if text_w(draw, SUBLINE, f_sub) > 600:
+        raise ValueError("masthead subline too wide")
     draw.text((MARGIN, SUBLINE_DY), SUBLINE, font=f_sub, fill=GOLD_LT)
     draw.rectangle([0, MASTHEAD_RULE_Y, W - 1, MASTHEAD_RULE_Y + 1],
                    fill=RED)
-    draw.rounded_rectangle([BADGE_X0, BADGE_Y0, BADGE_X1 - 1, BADGE_Y1 - 1],
-                           10, fill=WHITE)
     f_badge = load_font(SANS_B, SIZE_MASTHEAD_BADGE)
-    for line, cy in zip(MASTHEAD_BADGE_LINES,
-                        (BADGE_LINE1_CY, BADGE_LINE2_CY)):
-        if text_w(draw, line, f_badge) > 182:
+    for line, dy in zip(MASTHEAD_BADGE_LINES, BADGE_LINE_DYS):
+        lw = text_w(draw, line, f_badge)
+        if lw > 140:
             raise ValueError(f"masthead badge line {line!r} too wide")
-        draw.text(((BADGE_X0 + BADGE_X1) / 2, cy), line, font=f_badge,
-                  fill=NAVY, anchor="mm")
+        draw.text((1014 - lw, dy), line, font=f_badge, fill=GOLD_LT)
 
 
 def draw_strip(draw):
-    """Statistics strip (50px): five sourced statistics, each
-    a 27px number over one combined "LABEL · SRC" line, then
-    the UTC timeline row (PLAN v14 section 2.5)."""
+    """Statistics strip (62px): six sourced statistics, each
+    a 28px number over a two-line label and source, then
+    the UTC timeline row (PLAN v15 section 5.3)."""
     f_title = load_font(SANS_B, SIZE_STRIP_TITLE)
     for line, dy in zip(STRIP_TITLE_LINES, STRIP_TITLE_DYS):
         draw.text((STRIP_TITLE_X, STRIP_Y + dy), line, font=f_title,
                   fill=NAVY)
     f_num = load_font(SANS_B, SIZE_NUM)
-    f_comb = load_font(SANS_SB, SIZE_STAT_COMBINED)
+    f_lab = load_font(SANS_SB, SIZE_STAT_LABEL)
     for s in STATS:
-        combined = f"{s['label']} · {s['src']}"
         need = max(text_w(draw, s["num"], f_num),
-                   text_w(draw, combined, f_comb))
+                   text_w(draw, s["label"], f_lab),
+                   text_w(draw, s["src"], f_lab))
         if need > s["w"]:
             raise ValueError(f"stat {s['num']} needs {need:.0f}px "
                              f"> cell {s['w']}px")
         draw.text((s["x"], STRIP_Y + STAT_NUM_DY), s["num"], font=f_num,
                   fill=NAVY)
-        draw.text((s["x"], STRIP_Y + STAT_COMBINED_DY), combined,
-                  font=f_comb, fill=INK)
+        draw.text((s["x"], STRIP_Y + STAT_LABEL_DY), s["label"],
+                  font=f_lab, fill=INK)
+        draw.text((s["x"], STRIP_Y + STAT_SRC_DY), s["src"],
+                  font=f_lab, fill=MUTED)
     f_tl = load_font(SANS_SB, SIZE_TIMELINE)
-    if text_w(draw, TIMELINE, f_tl) > 1000:
+    if text_w(draw, TIMELINE, f_tl) > 1004:
         raise ValueError("timeline wider than the strip")
     draw.text((MARGIN, STRIP_Y + TIMELINE_DY), TIMELINE, font=f_tl,
               fill=INK)
-    draw.line([MARGIN, STRIP_Y + STRIP_RULE_DY, 1012,
-               STRIP_Y + STRIP_RULE_DY], fill=RULE, width=1)
 
 
 def draw_map(draw):
@@ -1573,76 +1496,69 @@ def draw_map(draw):
     draw.text((x + 14, y + MAP_NOTE_DY), MAP_NOTE1, font=f_note,
               fill=INK)
     badge_n = str([n for n, p in PINS.items() if p[2] == "badge"][0])
-    bcx, bcy = x + 21, y + MAP_BADGE_CY_DY
-    draw.ellipse([bcx - 7.5, bcy - 7.5, bcx + 7.5, bcy + 7.5], fill=RED,
+    bcx, bcy = x + 23, y + MAP_BADGE_CY_DY
+    draw.ellipse([bcx - 8.5, bcy - 8.5, bcx + 8.5, bcy + 8.5], fill=RED,
                  outline=WHITE, width=1)
     draw.text((bcx, bcy), badge_n, font=f_pin, fill=WHITE, anchor="mm")
-    if 40 + text_w(draw, MAP_BADGE_TEXT, f_note) > 234:
+    if 40 + text_w(draw, MAP_BADGE_TEXT, f_note) > 264:
         raise ValueError("map badge text wider than its slot")
     draw.text((x + 40, y + MAP_BADGE_TEXT_DY), MAP_BADGE_TEXT,
               font=f_note, fill=INK)
 
 
 def draw_also_row(draw, row, x, y, col_w):
-    """One one-line ALSO row (PLAN v14 section 4.5): number
-    in the region colour, place-region, headline, then the
-    source (plus the status chip when not CONFIRMED), with
-    6px segment gaps. Overflow is a build failure."""
-    f_lead = load_font(SANS_B, SIZE_ALSO_LEAD)
-    f_head = load_font(SANS_SB, SIZE_ALSO_HEAD)
-    f_tail = load_font(SANS_SB, SIZE_ALSO_TAIL)
-    f_tail_b = load_font(SANS_B, SIZE_ALSO_TAIL)
-    lead_w = sum(text_w(draw, t, f_lead)
-                 for t, _c in also_lead_segments(row))
-    head_w = text_w(draw, row["head"], f_head)
-    tail_w = text_w(draw, row["src"], f_tail)
-    if row["chip"] != "CONFIRMED":
-        tail_w += text_w(draw, " " + row["chip"], f_tail_b)
-    total = lead_w + 6 + head_w + 6 + tail_w
-    if total > col_w:
+    """One one-line ALSO row (PLAN v15 section 5.2): "N
+    REGION" bold in the region colour, a 3px gap, the
+    headline, then the source (plus the status chip when
+    not CONFIRMED) right-aligned with at least 6px between
+    headline and source. Every row must keep at least 4px
+    of slack in its column; overflow is a build failure."""
+    f_lead = load_font(SANS_B, SIZE_ALSO)
+    f_head = load_font(SANS_R, SIZE_ALSO)
+    f_tail = load_font(SANS_R, SIZE_ALSO)
+    f_tail_b = load_font(SANS_SB, SIZE_ALSO)
+    lead, head, tail = also_segments(row)
+    lead_w = text_w(draw, lead[0], f_lead)
+    head_w = text_w(draw, head[0], f_head)
+    tail_w = text_w(draw, tail[0][0], f_tail)
+    if len(tail) > 1:
+        tail_w += text_w(draw, tail[1][0], f_tail_b)
+    total = lead_w + 3 + head_w + 6 + tail_w
+    if total > col_w - 4:
         raise ValueError(f"ALSO {row['n']} row overflows: "
-                         f"{total:.0f}px > {col_w}px")
-    tx = x
-    for text, colour in also_lead_segments(row):
-        draw.text((tx, y), text, font=f_lead, fill=colour)
-        tx += text_w(draw, text, f_lead)
-    tx += 6
-    draw.text((tx, y), row["head"], font=f_head, fill=INK)
-    tx += head_w + 6
-    draw.text((tx, y), row["src"], font=f_tail, fill=MUTED)
-    if row["chip"] != "CONFIRMED":
-        draw.text((tx + text_w(draw, row["src"], f_tail), y),
-                  " " + row["chip"], font=f_tail_b, fill=INK)
+                         f"{total:.0f}px > {col_w - 4}px")
+    draw.text((x, y), lead[0], font=f_lead, fill=lead[1])
+    draw.text((x + lead_w + 3, y), head[0], font=f_head, fill=INK)
+    tx = x + col_w - tail_w
+    draw.text((tx, y), tail[0][0], font=f_tail, fill=MUTED)
+    if len(tail) > 1:
+        draw.text((tx + text_w(draw, tail[0][0], f_tail), y),
+                  tail[1][0], font=f_tail_b, fill=INK)
 
 
 def draw_also(draw):
     f_head = load_font(SANS_B, SIZE_ALSO_HEADER)
     draw.text((ALSO_X, MAP_Y + ALSO_HEADER_DY), ALSO_HEADER,
               font=f_head, fill=NAVY)
-    f_note = load_font(SANS_B, SIZE_ALSO_TAIL)
-    draw.text((1012 - text_w(draw, ALSO_NOTE, f_note),
-               MAP_Y + ALSO_HEADER_DY), ALSO_NOTE, font=f_note, fill=INK)
-    f_region = load_font(SANS_B, SIZE_REGION_LINE)
-    if text_w(draw, REGION_LINE, f_region) > ALSO_W:
-        raise ValueError("region line wider than the ALSO header")
-    draw.text((ALSO_X, MAP_Y + ALSO_REGION_DY), REGION_LINE,
-              font=f_region, fill=NAVY)
+    f_note = load_font(SANS_B, SIZE_ALSO_NOTE)
+    draw.text((1014 - text_w(draw, ALSO_NOTE, f_note),
+               MAP_Y + ALSO_NOTE_DY), ALSO_NOTE, font=f_note, fill=INK)
     counters = [0, 0]
     for row in ALSO:
         col = also_column(row["n"])
         x = ALSO_COL_X[col]
-        y = MAP_Y + ALSO_ROW_DY0 + counters[col] * ALSO_PITCH
+        y = MAP_Y + ALSO_COL_DYS[col][counters[col]]
         draw_also_row(draw, row, x, y, ALSO_COL_W[col])
         counters[col] += 1
 
 
 def draw_bottom(draw):
-    """Bottom strip (58px): DATE CHECK two lines over the
-    two-line legend (PLAN v14 section 2.5). The timeline
+    """Bottom strip (62px): DATE CHECK two lines over the
+    two-line legend (PLAN v15 section 5.4). The timeline
     lives in the numbers strip. DATE CHECK keeps the v11
     text word for word, so the Wednesday Kyiv toll stays
     isolated here."""
-    draw.rectangle([MARGIN, BOTTOM_Y, 1012, BOTTOM_Y + BOTTOM_H - 1],
+    draw.rectangle([MARGIN, BOTTOM_Y, 1013, BOTTOM_Y + BOTTOM_H - 1],
                    fill=WHITE, outline=RULE, width=1)
     draw.rectangle([MARGIN, BOTTOM_Y, MARGIN + 3,
                     BOTTOM_Y + BOTTOM_H - 1], fill=RED)
@@ -1664,19 +1580,18 @@ def render():
     d = ImageDraw.Draw(img)
     draw_masthead(d)
     draw_strip(d)
-    draw_tier_label(d, *TIER_LABELS[0])
-    # Three heroes side by side: Kyiv, Climate, Delhi.
+    # Three heroes side by side: Kyiv, Climate, Delhi. The
+    # hierarchy is read from scene and headline size; there
+    # are no tier band labels in v15.
     for i, p in enumerate(PANELS[0:3]):
         draw_card(img, d, p, HERO_X[i], HERO_Y, "hero")
-    draw_tier_label(d, *TIER_LABELS[1])
     # Medium rows 4x2: Kim, Nepal, Riyadh, Huang /
     # Clipper, Gaza, Seoul, Haiti.
     for i, p in enumerate(PANELS[3:7]):
         draw_card(img, d, p, MED_X[i], MED1_Y, "medium")
     for i, p in enumerate(PANELS[7:11]):
         draw_card(img, d, p, MED_X[i], MED2_Y, "medium")
-    draw_tier_label(d, *TIER_LABELS[2])
-    # Wide banners: East China Sea, Mauritania.
+    # Wide side-by-side cards: East China Sea, Mauritania.
     for i, p in enumerate(PANELS[11:13]):
         draw_card(img, d, p, WIDE_X[i], WIDE_Y, "wide")
     draw_map(d)
